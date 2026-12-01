@@ -56,3 +56,18 @@ units. The release refreshes both application unit files itself. A different SSH
 Partial state or retained UTF resources without
 matching configuration stops deployment before initialization. Never discard such state to make a host appear
 empty. Legacy hosts continue to supply their existing `HETZNER_TOKEN` binding to the release.
+
+## Hosting and public verification
+
+The API starts with the hosting control plane paused. `GET /api/hosting/control-plane` returns the effective
+pause state without credentials. A paused API preserves queued work and rejects hosting mutations and worker
+protocol calls with HTTP 503. Resume requires an explicit configuration change and an API restart. Review the
+retained backlog and any existing game workers before enabling execution. The standard worker supports Arma 3,
+ASKA and CS2 and uses separate persistent journal and runtime directories. Publishing the image does not start
+a game worker.
+
+The public root serves React and the old hostname serves Blazor. Both reach the same-origin `/api/` gateway.
+The web container must preserve the incoming host. Verify the root and its assets, the deployed
+`/_content/revision.json`, the anonymous database-backed `/api/events/upcoming` route and the old site's Blazor
+boot resources. Enabled Steam and Discord integrations use host-specific `/api/signin-steam` and
+`/api/signin-discord` callbacks and secure host-only sessions.

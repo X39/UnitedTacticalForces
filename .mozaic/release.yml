@@ -1,9 +1,5 @@
-# Trusted release. The React unit suite and the optional React browser suite run as parallel jobs of the same
-# revision; the release job needs both and keeps the .NET checks, every publication input and the deployment in one
-# workspace.
 version: 1
-triggers:
-  - trusted_branch
+triggers: [pull_request, trusted_branch]
 jobs:
   react-tests:
     image: docker.io/library/rust@sha256:6ae102bdbf528294bc79ad6e1fae682f6f7c2a6e6621506ba959f9685b308a55
@@ -21,21 +17,11 @@ jobs:
       mode: http_https
       allow_hosts:
         - nodejs.org
-        - index.crates.io
-        - static.crates.io
-        - auth.docker.io
-        - registry-1.docker.io
-        - production.cloudfront.docker.com
-        - mcr.microsoft.com
-        - mcrprod.azureedge.net
-        - westeurope.data.mcr.microsoft.com
         - registry.npmjs.org
-        - cdn.playwright.dev
-        - playwright.download.prss.microsoft.com
     timeout_minutes: 60
     steps:
       - name: Check React contracts, locales, formatting, lint, types and unit tests
-        run: sh .mozaic/build.sh react-tests
+        run: sh ci/build.sh react-tests
   react-browser:
     image: docker.io/library/rust@sha256:6ae102bdbf528294bc79ad6e1fae682f6f7c2a6e6621506ba959f9685b308a55
     runs_on:
@@ -52,8 +38,6 @@ jobs:
       mode: http_https
       allow_hosts:
         - nodejs.org
-        - index.crates.io
-        - static.crates.io
         - auth.docker.io
         - registry-1.docker.io
         - production.cloudfront.docker.com
@@ -66,8 +50,48 @@ jobs:
     timeout_minutes: 60
     steps:
       - name: Run the optional React browser journeys (off unless UTF_BROWSER_TESTS=1)
-        run: sh .mozaic/build.sh react-browser-optional
+        run: sh ci/build.sh react-browser-optional
+  dotnet-release:
+    when: [pull_request]
+    image: docker.io/library/rust@sha256:6ae102bdbf528294bc79ad6e1fae682f6f7c2a6e6621506ba959f9685b308a55
+    needs:
+      - react-tests
+    runs_on:
+      labels:
+        host-profile: fedora-44-cloud-v1
+        workspace-storage: bounded-disk-v1
+    resources:
+      cpu_millis: 2000
+      memory_mib: 8192
+      scratch_mib: 65536
+      pids: 512
+      log_mib: 64
+    network:
+      mode: http_https
+      allow_hosts:
+        - nodejs.org
+        - auth.docker.io
+        - registry-1.docker.io
+        - production.cloudfront.docker.com
+        - mcr.microsoft.com
+        - mcrprod.azureedge.net
+        - westeurope.data.mcr.microsoft.com
+        - registry.npmjs.org
+        - api.nuget.org
+        - globalcdn.nuget.org
+        - cdn.playwright.dev
+        - playwright.download.prss.microsoft.com
+    timeout_minutes: 30
+    steps:
+      - name: Check the Release solution, OpenAPI and .NET test reports
+        run: sh ci/build.sh dotnet-release
+    test_results:
+      - path: test-results/test-results/*.trx
+        format: trx
+      - path: test-results/auth-debug-results/*.trx
+        format: trx
   checked-artifacts:
+    when: [trusted_branch]
     needs:
       - react-tests
       - react-browser
@@ -86,8 +110,6 @@ jobs:
       mode: http_https
       allow_hosts:
         - nodejs.org
-        - index.crates.io
-        - static.crates.io
         - auth.docker.io
         - registry-1.docker.io
         - production.cloudfront.docker.com
@@ -115,7 +137,7 @@ jobs:
           unset AMSEL_DEPLOY_SSH_KEY
           python3 ci/activate_release.py --manifest deploy/production.json --target amsel --check-host
       - name: Check Release binaries and package the complete component set
-        run: sh .mozaic/build.sh release
+        run: sh ci/build.sh release
       - name: Load the exact checked API and web images on Amsel over SSH
         run: |-
           set -eu

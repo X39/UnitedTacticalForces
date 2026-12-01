@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 import urllib.error
 
 
-specification = importlib.util.spec_from_file_location('assembly', Path(__file__).parent / 'oci-layout/assemble.py')
+specification = importlib.util.spec_from_file_location('assembly', Path(__file__).parent / 'assemble.py')
 assembly = importlib.util.module_from_spec(specification)
 specification.loader.exec_module(assembly)
 

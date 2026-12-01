@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 
-spec = importlib.util.spec_from_file_location('assembly', Path(__file__).parent / 'oci-layout/assemble.py')
+spec = importlib.util.spec_from_file_location('assembly', Path(__file__).parent / 'assemble.py')
 assembly = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(assembly)
 

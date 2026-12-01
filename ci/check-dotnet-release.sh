@@ -48,7 +48,7 @@ fi
 dotnet test tests/Api.Tests/Api.Tests.csproj --configuration Debug --no-restore --maxcpucount:1 \
     --filter FullyQualifiedName~DevelopmentAuthorizationBypassAuthenticationHandlerTests \
     --logger trx --results-directory "$proof_directory/auth-debug-results"
-sh /workspace/.mozaic/oci-layout/run.sh python .mozaic/verify-test-results.py \
+python3 ci/verify-test-results.py \
     "$proof_directory/auth-debug-results" Api.Tests
 
 for project in Api.Tests CloudWorker.Tests Ui.Tests X39.BI.Config.Parsing.Tests; do
@@ -61,7 +61,7 @@ for project in Api.Tests CloudWorker.Tests Ui.Tests X39.BI.Config.Parsing.Tests;
             --maxcpucount:1 --logger trx --results-directory "$proof_directory/test-results"
     )
 done
-sh /workspace/.mozaic/oci-layout/run.sh python .mozaic/verify-test-results.py \
+python3 ci/verify-test-results.py \
     "$proof_directory/test-results" Api.Tests CloudWorker.Tests Ui.Tests X39.BI.Config.Parsing.Tests
 
 dotnet publish sources/Api/Api.csproj --configuration Release --no-build --no-restore \

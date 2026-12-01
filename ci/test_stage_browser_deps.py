@@ -16,7 +16,7 @@ def load(name, relative):
 
 
 browser = load('browser', 'stage-browser-deps.py')
-browser.assembly = load('assembly', 'oci-layout/assemble.py')
+browser.assembly = load('assembly', 'assemble.py')
 
 
 class BrowserExtractionTests(unittest.TestCase):

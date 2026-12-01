@@ -189,7 +189,7 @@ def configure(root):
 
 if __name__ == '__main__':
     specification = importlib.util.spec_from_file_location(
-        'utf_assembly', Path(__file__).parent / 'oci-layout' / 'assemble.py')
+        'utf_assembly', Path(__file__).parent / 'assemble.py')
     assembly = importlib.util.module_from_spec(specification)
     specification.loader.exec_module(assembly)
     try:

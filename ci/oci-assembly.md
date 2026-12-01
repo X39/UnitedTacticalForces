@@ -5,9 +5,9 @@ job uses its native Python and stages the existing digest-pinned toolchains.
 It runs the standard-library assembler without an engine, socket,
 chroot, package manager, target executable, or package maintainer script.
 
-Commands are `stage-node PREFIX`, `stage-dotnet PREFIX [201|302]`,
-`assemble api|web|worker SOURCE OUTPUT`, `verify COMPONENT ARCHIVE`, and
-`python SCRIPT ARGS`. The .NET executable is at `PREFIX/dotnet`; Node is at
+Run `python3 ci/assemble.py` with `stage-node PREFIX`, `stage-dotnet PREFIX [201|302]`,
+`assemble api|web|worker SOURCE OUTPUT` or `verify COMPONENT ARCHIVE`. The .NET executable is at
+`PREFIX/dotnet`. Node is at
 `PREFIX/bin/node`. Compiled application inputs are `.publish/api`,
 `.publish/web/wwwroot`, `.publish/worker`, and the existing React outputs.
 

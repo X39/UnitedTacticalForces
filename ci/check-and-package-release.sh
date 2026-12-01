@@ -2,11 +2,10 @@
 # Keep required checks and the three publication inputs in the same job workspace.
 set -eu
 cd /workspace
-helper=/workspace/.mozaic/oci-layout/run.sh
 
 # The React unit and browser suites run as separate jobs of the same revision that this job needs, so the
 # whole release fits the runner's job time limit. This job builds the two React asset sets it packages.
-sh .mozaic/check-browser.sh dotnet-release
+sh ci/check-ordinary.sh dotnet-release
 (
     cd sources/ReactApp
     npm ci
@@ -16,7 +15,7 @@ sh .mozaic/check-browser.sh dotnet-release
 )
 
 # Preserve the worker's pinned SDK family and test its actual Release binaries.
-sh "$helper" stage-dotnet /workspace/.dotnet-worker 302
+python3 /workspace/ci/assemble.py stage-dotnet /workspace/.dotnet-worker 302
 mkdir -p /workspace/.worker-source
 # Exclude the SDK201 build products so SDK302 must compile the worker afresh.
 tar --exclude=bin --exclude=obj -cf /workspace/.worker-source/source.tar \
@@ -36,7 +35,7 @@ printf '{"sdk":{"version":"10.0.302","rollForward":"disable"}}\n' \
     TMPDIR=/tmp TEMP=/tmp TMP=/tmp dotnet test tests/CloudWorker.Tests/CloudWorker.Tests.csproj --configuration Release \
         --no-build --no-restore --maxcpucount:1 --logger trx \
         --results-directory "$UTF_PROOF_DIRECTORY/worker-test-results"
-    sh "$helper" python /workspace/.mozaic/verify-test-results.py \
+    python3 /workspace/ci/verify-test-results.py \
         "$UTF_PROOF_DIRECTORY/worker-test-results" CloudWorker.Tests
     dotnet publish sources/CloudWorker/CloudWorker.csproj --configuration Release \
         --no-build --no-restore --no-self-contained --maxcpucount:1 \
@@ -52,5 +51,5 @@ printf '{"revision":"%s"}\n' "${MOZAIC_REVISION:?the pipeline provides MOZAIC_RE
 
 mkdir -p /workspace/images
 for component in api web worker; do
-    sh "$helper" assemble "$component" /workspace "/workspace/images/$component.tar"
+    python3 /workspace/ci/assemble.py assemble "$component" /workspace "/workspace/images/$component.tar"
 done

@@ -1,3 +1,15 @@
+# Mozaic CI and production deployment
+
+[The UTF pipeline](.mozaic/release.yml) defines pull-request checks and the trusted `master` release.
+Both run the React checks. Set the pipeline variable `UTF_BROWSER_TESTS=1` to include the React Chromium
+journeys. The .NET Release tests include the Blazor Chromium journeys on both paths. The trusted release
+checks the target, tests the worker with its own SDK, assembles all three images and deploys the exact API
+and web images over SSH. It then publishes `utf/api`, `utf/web` and `utf/cloud-worker` to the applications
+registry. Game workers run on their own targets.
+
+See the [production host guide](deploy/host/README.md) for SSH, ingress, data, backups and provider settings,
+and the [OCI assembly guide](ci/oci-assembly.md) for build inputs and digest verification.
+
 # Container deployment
 
 For a Docker or Podman deployment with a configurable public port and persistent PostgreSQL/application data, see [docs/container-deployment.md](docs/container-deployment.md).
