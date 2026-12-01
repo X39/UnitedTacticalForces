@@ -9,7 +9,9 @@ The versioned endpoint and host key are in `deploy/production.json` and `deploy/
 `network.allow_connect` synchronized when changing the endpoint. Trusted pipeline settings can override the
 SSH login with `DEPLOY_SSH_USER` and supply the replacement machine's verified ED25519 known-hosts line in
 `DEPLOY_KNOWN_HOSTS`. `AMSEL_DEPLOY_SSH_KEY` is the client key matching `deploy/amsel-ci.pub`. The first
-release step connects, checks Podman and identifies the state before running the production build.
+release step connects, checks Podman and identifies the state before running the production build. It discards the
+preflight key file, then prepares it again after dependency scripts and compilation finish. SSH processes receive
+only the executable search path and the authorized CONNECT proxy in their environment.
 
 ## New installations
 
@@ -50,6 +52,7 @@ Automatic recovery after a host reboot also depends on the distribution's Podman
 
 A complete UTF target directory under `~/.config/mozaic-deploy/targets/utf` selects the established external
 database and systemd deployment path. It keeps existing data ownership, credentials, mounts, ports and service
-units. The release refreshes both application unit files itself. Partial state or retained UTF resources without
+units. The release refreshes both application unit files itself. A different SSH login on a host that still has the original UTF account cannot claim an empty installation.
+Partial state or retained UTF resources without
 matching configuration stops deployment before initialization. Never discard such state to make a host appear
 empty. Legacy hosts continue to supply their existing `HETZNER_TOKEN` binding to the release.

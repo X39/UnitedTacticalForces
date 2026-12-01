@@ -55,6 +55,11 @@ def archive_identity(path):
     return manifest_digest, config_digest
 
 
+def ssh_environment():
+    """Only OpenSSH and its pinned CONNECT transport need these execution settings."""
+    return {"PATH": os.defpath, "HTTP_PROXY": os.environ.get("HTTP_PROXY", "")}
+
+
 def ssh_arguments(manifest, target, timeout, command=REMOTE_COMMAND):
     keys = {"version", "target", "host", "port", "user", "key_file", "known_hosts_file"}
     if set(manifest) != keys or manifest["version"] != 1 or manifest["target"] != target:
@@ -100,7 +105,7 @@ def push(argv, archive, size_limit, timeout):
     if not 0 < size <= size_limit:
         raise ValueError("OCI archive exceeds its size limit")
     with archive.open("rb") as source:
-        result = subprocess.run(argv, stdin=source, timeout=timeout, check=False)
+        result = subprocess.run(argv, stdin=source, timeout=timeout, check=False, env=ssh_environment())
     return result.returncode
 
 

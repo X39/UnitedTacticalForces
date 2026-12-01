@@ -33,11 +33,12 @@ LAYER_TYPE = "application/vnd.oci.image.layer.v1.tar+gzip"
 
 # Stand-in for the forced `podman load`: records stdin, then exits with the requested status.
 STUB_SSH = """import os, sys
+assert not {"SENTINEL_SECRET", "DEPLOY_TLS_PRIVATE_KEY", "UTF_SMTP_PASSWORD"} & os.environ.keys()
 data = sys.stdin.buffer.read()
-count = len([n for n in os.listdir(os.environ["STUB_DIR"]) if n.startswith("call-")])
-with open(os.path.join(os.environ["STUB_DIR"], "call-%d" % count), "wb") as sink:
+count = len([n for n in os.listdir(sys.argv[1]) if n.startswith("call-")])
+with open(os.path.join(sys.argv[1], "call-%d" % count), "wb") as sink:
     sink.write(data)
-sys.exit(int(os.environ.get("STUB_EXIT", "0")))
+sys.exit(int(sys.argv[2]))
 """
 
 
@@ -118,8 +119,8 @@ class ClientTests(unittest.TestCase):
         cwd = os.getcwd()
         os.chdir(self.root)
         self.addCleanup(os.chdir, cwd)
-        with patch.dict(os.environ, {"STUB_DIR": str(calls), "STUB_EXIT": status}), \
-                patch.object(CLIENT, "ssh_arguments", lambda *_: [sys.executable, str(stub)]), \
+        with patch.dict(os.environ, {"SENTINEL_SECRET": "sentinel", "DEPLOY_TLS_PRIVATE_KEY": "test-key", "UTF_SMTP_PASSWORD": "fake"}), \
+                patch.object(CLIENT, "ssh_arguments", lambda *_: [sys.executable, str(stub), str(calls), status]), \
                 patch.object(sys, "argv", argv):
             return CLIENT.main(), sorted(calls.iterdir())
 

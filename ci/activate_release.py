@@ -193,13 +193,14 @@ def main():
     def run(command, stdin=None):
         argv = client.ssh_arguments(manifest, args.target, args.timeout, command)
         result = subprocess.run(argv, capture_output=True, text=True, timeout=args.timeout, check=False,
-                                input=stdin if stdin is not None else "")
+                                input=stdin if stdin is not None else "", env=client.ssh_environment())
         if result.returncode:
             # Print only our versioned, value-free diagnostics. Runtime stderr may contain credentials.
             for line in result.stderr.splitlines():
                 if line.startswith("UTF: ") and line[5:] in (
                         "the SSH account cannot use Podman",
                         "both legacy and managed configuration exist",
+                        "the original UTF deploy account exists; verify the original installation before changing login",
                         "incomplete legacy configuration; refusing to initialize a replacement database",
                         "incomplete UTF state; restore the original settings",
                         "database backup failed before migration", "volume backup failed before migration",
@@ -230,7 +231,7 @@ def main():
         # Workers pull the manifest digest, not the image configuration digest.
         worker_digest, _ = client.archive_identity(Path("images/worker.tar"))
         argv = client.ssh_arguments(manifest, args.target, args.timeout, podman_release.command("lock"))
-        with podman_release.lock(argv):
+        with podman_release.lock(argv, client.ssh_environment()):
             return podman_release.activate(run, api_id, web_id, worker_digest, revision,
                                           args.site.rstrip("/"), args.wait, os.environ, public_check)
     units = {"secrets": secrets_text(os.environ)}

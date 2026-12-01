@@ -32,6 +32,11 @@ layout() {
         printf 'managed\n'
         return
     fi
+    # Rootless storage is per account. A replacement login cannot inventory a
+    # surviving original login's database bindings, containers or volumes.
+    if [ "$(id -un)" != utf-deploy ] && id -u utf-deploy >/dev/null 2>&1; then
+        die 'the original UTF deploy account exists; verify the original installation before changing login'
+    fi
     for unit in utf-api.service utf-web.service mozaic-utf-ordinary.service; do
         if [ -e "$HOME/.config/systemd/user/$unit" ]; then die 'retained UTF units have no matching configuration'; fi
     done

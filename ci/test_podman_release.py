@@ -3,6 +3,8 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
+import time
 import tempfile
 import unittest
 
@@ -111,6 +113,26 @@ class PodmanReleaseTests(unittest.TestCase):
         store_file.write_text(json.dumps(store))
         self.shell("prepare", ok=False)
         self.assertFalse(self.state.exists())
+
+    def test_original_account_blocks_empty_initialization_from_new_login(self):
+        identity = self.home / "bin/id"
+        identity.write_text("#!/bin/sh\ncase \"$*\" in '-un') echo common-deploy;; '-u utf-deploy') echo 1200;; *) exit 1;; esac\n")
+        identity.chmod(0o755)
+        self.shell("inspect", ok=False)
+        self.shell("prepare", ok=False)
+        self.assertFalse(self.state.exists())
+
+    def test_lock_requires_complete_acknowledgement_before_timeout(self):
+        env = {"PATH": os.defpath, "HTTP_PROXY": ""}
+        script = "import os,sys,time; sys.stdout.write('l'); sys.stdout.flush(); time.sleep(20)"
+        started = time.monotonic()
+        with self.assertRaisesRegex(ValueError, "timed out"):
+            with release.lock([sys.executable, "-c", script], env, timeout=0.25):
+                self.fail("partial lock acknowledgement")
+        self.assertLess(time.monotonic() - started, 5)
+        success = "import sys; print('locked', flush=True); sys.stdin.buffer.read()"
+        with release.lock([sys.executable, "-c", success], env):
+            pass
 
     def test_external_inputs_are_optional_and_reject_env_injection(self):
         self.assertEqual(release.bindings({}), "")

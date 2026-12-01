@@ -3,6 +3,8 @@
 from contextlib import contextmanager
 import base64
 import ipaddress
+import os
+import select
 from pathlib import Path
 import shlex
 import subprocess
@@ -68,12 +70,21 @@ def https_payload(env):
 
 
 @contextmanager
-def lock(argv):
+def lock(argv, environment, timeout=120):
     """Podman serializes releases even when different runner jobs share the target."""
-    with subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as process:
+    with subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=environment) as process:
         try:
-            if process.stdout.readline().strip() != "locked":
-                raise ValueError("another UTF release holds the lock or the Podman lock could not start")
+            deadline = time.monotonic() + timeout
+            ready = b""
+            while len(ready) < len(b"locked\n"):
+                readable, _, _ = select.select([process.stdout], [], [], max(0, deadline - time.monotonic()))
+                if not readable:
+                    process.kill()
+                    raise ValueError("timed out obtaining the UTF deployment lock")
+                chunk = os.read(process.stdout.fileno(), len(b"locked\n") - len(ready))
+                ready += chunk
+                if not chunk or not b"locked\n".startswith(ready):
+                    raise ValueError("another UTF release holds the lock or the Podman lock could not start")
             yield
         finally:
             process.stdin.close()

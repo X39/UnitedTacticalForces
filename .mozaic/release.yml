@@ -110,15 +110,24 @@ jobs:
       - name: Verify the organization key and actual SSH and Podman login before building
         run: |-
           set -eu
+          trap 'rm -f /workspace/.private/deploy_key /workspace/.private/deploy_key.pub' EXIT
           sh ci/prepare-deploy-key.sh
           unset AMSEL_DEPLOY_SSH_KEY
           python3 ci/activate_release.py --manifest deploy/production.json --target amsel --check-host
       - name: Check Release binaries and package the complete component set
         run: sh .mozaic/build.sh release
       - name: Load the exact checked API and web images on Amsel over SSH
-        run: python3 ci/stream_release.py --manifest deploy/production.json --target amsel --api images/api.tar --web images/web.tar
+        run: |-
+          set -eu
+          sh ci/prepare-deploy-key.sh
+          unset AMSEL_DEPLOY_SSH_KEY
+          python3 ci/stream_release.py --manifest deploy/production.json --target amsel --api images/api.tar --web images/web.tar
       - name: Back up the database, switch Amsel to the new images and prove the new revision is live
-        run: python3 ci/activate_release.py --manifest deploy/production.json --target amsel --release release.json --revision "$MOZAIC_REVISION" --site https://unitedtacticalforces.de
+        run: |-
+          set -eu
+          trap 'rm -f /workspace/.private/deploy_key /workspace/.private/deploy_key.pub' EXIT
+          unset AMSEL_DEPLOY_SSH_KEY
+          python3 ci/activate_release.py --manifest deploy/production.json --target amsel --release release.json --revision "$MOZAIC_REVISION" --site https://unitedtacticalforces.de
       - name: Publish the checked API
         publish_in_package_registry:
           registry:
