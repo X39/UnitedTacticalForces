@@ -107,8 +107,12 @@ jobs:
           port: 22
     timeout_minutes: 60
     steps:
-      - name: Verify the organization deployment key before the long build
-        run: sh ci/prepare-deploy-key.sh
+      - name: Verify the organization key and actual SSH and Podman login before building
+        run: |-
+          set -eu
+          sh ci/prepare-deploy-key.sh
+          unset AMSEL_DEPLOY_SSH_KEY
+          python3 ci/activate_release.py --manifest deploy/production.json --target amsel --check-host
       - name: Check Release binaries and package the complete component set
         run: sh .mozaic/build.sh release
       - name: Load the exact checked API and web images on Amsel over SSH

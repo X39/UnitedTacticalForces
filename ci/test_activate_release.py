@@ -33,11 +33,11 @@ class FakeHost:
         return 0, self.running if name == "probe" else ""
 
 
-def site(revision=REVISION, api=401):
+def site(revision=REVISION, api=200):
     def fetcher(url, timeout=20):
         if url.endswith(ACTIVATE.REVISION_PATH):
             return 200, json.dumps({"revision": "git:" + revision}).encode()
-        return api, b""
+        return api, b"[]"
     return fetcher
 
 

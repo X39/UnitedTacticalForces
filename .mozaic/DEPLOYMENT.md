@@ -1,13 +1,6 @@
 # UTF deployment requirements
 
-This document describes required runtime bindings, not completed deployment.
-Use the approved ordinary pipeline command supplied by the shared infrastructure
-owner. Target mutation, nginx, databases, credentials and shared capacity remain
-that owner's responsibility. The application worker must complete acceptance
-against the actual accepted run; prepared YAML is not deployment evidence.
-
-Activation is part of the pipeline: see `.mozaic/RELEASE.md` and `deploy/host/README.md`. The release job backs up
-the database, switches the two UTF units to the pushed image IDs and verifies the live revision.
+The active release creates the runtime on a fresh SSH/Podman target. See the [host guide](../deploy/host/README.md) for private database initialization, ingress and optional provider settings. Historical protected-target contracts below apply to the retained legacy installation.
 
 ## Release inputs
 

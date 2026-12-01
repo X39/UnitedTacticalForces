@@ -68,23 +68,8 @@ ancestors of the prepared source. The coordinator reconciled default selection
 and governed push policy through the audited operator path.
 
 `.mozaic/release.yml` builds, checks and releases in one trusted job on every push or merge to `master`. After the
-checks it loads the exact API and web images on Amsel over ordinary SSH (`ci/stream_release.py`), then
-`ci/activate_release.py` backs up the database (`pg_dump` with the existing backup role), moves the fixed local
-tags `localhost/utf/{api,web}:release` to the pushed image IDs, restarts the two static user units
-(`deploy/host/utf-api.service`, `utf-web.service`), checks that the running containers use those IDs and that the
-public site serves the built revision (`/_content/revision.json`, written into the web image at build time) and that the API
-answers. Any failure after the tags moved restores the previous images and fails the job. Only then are the images
-published to the registry (the compiler allows no executable step after a publication step).
-
-The SSH key is the organization-wide secret pipeline variable `AMSEL_DEPLOY_SSH_KEY` (public half:
-`deploy/amsel-ci.pub`). Nothing on the host pulls from the registry. See `deploy/host/README.md`.
-
-The coordinator must migrate the protected target/input contract described in
-`.mozaic/DEPLOYMENT.md` and verify its readiness before an authorized source update.
-Ordinary capacity admission remains automatic; there is no per-push slot permit.
-Prepared invocation configuration does not establish an installed target or
-successful deployment. Source consolidation does not authorize restarting a
-stopped host or importing an image before the importer resource issue is resolved.
-
-See [runtime requirements](DEPLOYMENT.md). Superseded native-builder and emergency
-release instructions remain in Git history and are not activation instructions.
+checks it loads the exact API and web images over ordinary SSH. A new host gets a Podman-managed database,
+persistent application state and both runtime containers. A populated legacy target keeps its existing database
+and systemd services. The job verifies the running image identities, public revision and API before publication.
+The host contract, trusted inputs, external ingress and backup behavior are documented in
+[`deploy/host/README.md`](../deploy/host/README.md).

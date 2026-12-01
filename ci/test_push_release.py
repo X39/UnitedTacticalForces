@@ -123,6 +123,18 @@ class ClientTests(unittest.TestCase):
                 patch.object(sys, "argv", argv):
             return CLIENT.main(), sorted(calls.iterdir())
 
+    def test_trusted_login_and_host_pin_override_on_a_replacement_host(self):
+        manifest = self.manifest
+        key = Path(manifest["key_file"])
+        pin = manifest["host"] + " ssh-ed25519 " + "A" * 64
+        with patch.dict(os.environ, {"DEPLOY_SSH_USER": "shared-deploy", "DEPLOY_KNOWN_HOSTS": pin}):
+            argv = CLIENT.ssh_arguments(manifest, "amsel", 60)
+            self.assertEqual(argv[-3], "shared-deploy")
+            self.assertEqual(key.with_name("known_hosts").read_text().strip(), pin)
+        with patch.dict(os.environ, {"DEPLOY_KNOWN_HOSTS": "other " + pin}):
+            with self.assertRaises(ValueError):
+                CLIENT.ssh_arguments(manifest, "amsel", 60)
+
     def test_both_archives_are_streamed_byte_exact_and_identities_recorded(self):
         status, calls = self.run_main()
         self.assertEqual(status, 0)

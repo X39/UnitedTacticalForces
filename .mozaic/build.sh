@@ -1,6 +1,11 @@
 #!/bin/sh
 # Check and package only inside an ordinary Mozaic worker job.
 set -eu
+# Build dependencies and test processes do not need deployment inputs.
+unset AMSEL_DEPLOY_SSH_KEY DEPLOY_SSH_USER DEPLOY_KNOWN_HOSTS DEPLOY_TLS_CERTIFICATE DEPLOY_TLS_PRIVATE_KEY \
+    HETZNER_TOKEN UTF_WORKER_REGISTRY_USER UTF_WORKER_REGISTRY_TOKEN UTF_STEAM_API_KEY \
+    UTF_DISCORD_CLIENT_ID UTF_DISCORD_CLIENT_SECRET UTF_DISCORD_BOT_TOKEN UTF_SMTP_HOST UTF_SMTP_PORT \
+    UTF_SMTP_USERNAME UTF_SMTP_PASSWORD UTF_SMTP_FROM_ADDRESS UTF_SMTP_FROM_NAME UTF_SMTP_SECURE_SOCKET
 report_resources()
 {
     # Best-effort observations from this necessary job, without changing its limits.
@@ -65,6 +70,7 @@ case "$mode" in
         sh "$helper" python -B .mozaic/test_api_image.py
         sh "$helper" python -B ci/test_push_release.py
         sh "$helper" python -B ci/test_activate_release.py
+        sh "$helper" python -B ci/test_podman_release.py
         sh .mozaic/check-and-package-release.sh
         ;;
     react-tests)

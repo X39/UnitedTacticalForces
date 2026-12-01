@@ -29,6 +29,8 @@ import time
 import urllib.error
 import urllib.request
 
+import podman_release
+
 HERE = Path(__file__).resolve().parent
 IMAGE_ID = re.compile(r"[0-9a-f]{64}")
 REVISION = re.compile(r"[0-9a-f]{40}")
@@ -119,11 +121,12 @@ def public_check(site, revision, fetcher=fetch):
         served = json.loads(body).get("revision", "") if status == 200 else ""
     except (ValueError, AttributeError):
         served = ""
-    if not served or not served.endswith(revision):
-        return f"the public site does not serve this revision yet (HTTP {status}, served '{served[:12]}')"
-    status, _ = fetcher(site + "/api/game-content/mods")
-    if status not in (200, 401):
-        return f"the public API answered HTTP {status}"
+    if served not in (revision, "git:" + revision):
+        return f"the public site does not serve this revision yet (HTTP {status})"
+    status, body = fetcher(site + "/api/events/upcoming")
+    # This anonymous route executes a database query. The body can exceed our bounded read.
+    if status != 200 or not body.lstrip().startswith(b"["):
+        return f"the public database-backed events route did not return an array (HTTP {status})"
     return None
 
 
@@ -178,17 +181,12 @@ def main():
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--target", required=True)
     parser.add_argument("--release", type=Path, default=Path("release.json"))
-    parser.add_argument("--revision", required=True, help="the built source revision (MOZAIC_REVISION)")
-    parser.add_argument("--site", required=True)
+    parser.add_argument("--check-host", action="store_true", help="Check login, Podman and existing state before building")
+    parser.add_argument("--revision", help="the built source revision (MOZAIC_REVISION)")
+    parser.add_argument("--site")
     parser.add_argument("--wait", type=int, default=300, help="seconds to wait for the new release to serve")
     parser.add_argument("--timeout", type=int, default=600)
     args = parser.parse_args()
-    revision = args.revision.removeprefix("git:")
-    release = json.loads(args.release.read_text(encoding="ascii"))
-    api_id, web_id = release["api"]["image_id"], release["web"]["image_id"]
-    if not (IMAGE_ID.fullmatch(api_id) and IMAGE_ID.fullmatch(web_id) and REVISION.fullmatch(revision)
-            and re.fullmatch(r"https://[a-z0-9.-]+", args.site)):
-        raise ValueError("invalid release inputs")
     client = load_client()
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
 
@@ -196,10 +194,45 @@ def main():
         argv = client.ssh_arguments(manifest, args.target, args.timeout, command)
         result = subprocess.run(argv, capture_output=True, text=True, timeout=args.timeout, check=False,
                                 input=stdin if stdin is not None else "")
-        if result.returncode and result.stderr:
-            print("host said: " + result.stderr.strip()[-400:], file=sys.stderr)
+        if result.returncode:
+            # Print only our versioned, value-free diagnostics. Runtime stderr may contain credentials.
+            for line in result.stderr.splitlines():
+                if line.startswith("UTF: ") and line[5:] in (
+                        "the SSH account cannot use Podman",
+                        "both legacy and managed configuration exist",
+                        "incomplete legacy configuration; refusing to initialize a replacement database",
+                        "incomplete UTF state; restore the original settings",
+                        "database backup failed before migration", "volume backup failed before migration",
+                        "PostgreSQL did not finish initializing the UTF database"):
+                    print(line, file=sys.stderr)
         return result.returncode, result.stdout
 
+    status, mode = run(podman_release.command("inspect"))
+    if status or mode.strip() not in ("legacy", "managed", "empty"):
+        print(f"UTF: target preflight failed (SSH exit {status}); check login, Podman and retained state.", file=sys.stderr)
+        return 1
+    print(f"UTF: verified Podman over SSH, deployment layout: {mode.strip()}.")
+    https = podman_release.https_payload(os.environ)
+    if args.check_host:
+        return 0
+    if not args.revision or not args.site:
+        raise ValueError("the release needs --revision and --site")
+    revision = args.revision.removeprefix("git:")
+    release = json.loads(args.release.read_text(encoding="ascii"))
+    api_id, web_id = release["api"]["image_id"], release["web"]["image_id"]
+    if not (IMAGE_ID.fullmatch(api_id) and IMAGE_ID.fullmatch(web_id) and REVISION.fullmatch(revision)
+            and re.fullmatch(r"https://[a-z0-9.-]+", args.site)):
+        raise ValueError("invalid release inputs")
+    if https and run("sh -s -- utf", https)[0]:
+        print("UTF: public TLS edge configuration failed before application activation.", file=sys.stderr)
+        return 1
+    if mode.strip() != "legacy":
+        # Workers pull the manifest digest, not the image configuration digest.
+        worker_digest, _ = client.archive_identity(Path("images/worker.tar"))
+        argv = client.ssh_arguments(manifest, args.target, args.timeout, podman_release.command("lock"))
+        with podman_release.lock(argv):
+            return podman_release.activate(run, api_id, web_id, worker_digest, revision,
+                                          args.site.rstrip("/"), args.wait, os.environ, public_check)
     units = {"secrets": secrets_text(os.environ)}
     host_files = HERE.parent / "deploy" / "host"
     units |= {key: (host_files / f"{key.removeprefix('unit_').join(['utf-', '.service'])}").read_text(encoding="utf-8")

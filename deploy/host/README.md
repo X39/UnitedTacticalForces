@@ -1,42 +1,55 @@
-# Amsel: what the release pipeline needs on the host
+# Deploying UTF to a Podman host
 
-The release job logs in to Amsel as the unprivileged, rootless `utf-deploy` user with one organization-wide SSH
-key and runs fixed commands from this repository (`ci/stream_release.py`, `ci/activate_release.py`). The host never
-pulls from a registry and holds no registry credential.
+The trusted Mozaic release connects to a Linux SSH account authorized for the organization CI public key.
+The account needs a working Podman installation, a writable home and a POSIX shell. For rootless Podman this
+includes its normal subordinate UID/GID mappings. The first release creates the application infrastructure
+through that login. No UTF executable, unit file, PostgreSQL installation or bootstrap script needs to be installed.
 
-## One-time host setup
+The versioned endpoint and host key are in `deploy/production.json` and `deploy/known_hosts`. Keep the job's
+`network.allow_connect` synchronized when changing the endpoint. Trusted pipeline settings can override the
+SSH login with `DEPLOY_SSH_USER` and supply the replacement machine's verified ED25519 known-hosts line in
+`DEPLOY_KNOWN_HOSTS`. `AMSEL_DEPLOY_SSH_KEY` is the client key matching `deploy/amsel-ci.pub`. The first
+release step connects, checks Podman and identifies the state before running the production build.
 
-1. **Key.** The private key is the organization secret variable `AMSEL_DEPLOY_SSH_KEY` (trusted branch only). The
-   public half is `deploy/amsel-ci.pub`; it is authorized with `restrict` (no forwarding, PTY or agent) in the file
-   sshd reads for `utf-deploy`. Ask sshd where that is: `sshd -T -C user=utf-deploy,host=x,addr=127.0.0.1 | grep authorizedkeysfile`
-   (on Amsel a `Match User` block points it to `/etc/ssh/mozaic-authorized-keys/utf-owner-deployment`, not `~/.ssh`).
-   The host key the job pins is `deploy/known_hosts`.
-2. **Units.** Copy `deploy/host/utf-api.service` and `utf-web.service` to `~utf-deploy/.config/systemd/user/` and run
-   `systemctl --user daemon-reload` (done once on 2026-11-18). They run exactly the tags `localhost/utf/api:release` and
-   `localhost/utf/web:release` with the limits, network, ports, volumes and `api.env` the containers had before. Nothing
-   else is done by hand: the first pipeline release stops the retired migration-managed service
-   (`mozaic-utf-ordinary.service` and the `mozaic-app-utf-*` containers), enables and starts these units and disables the
-   retired units; if that release fails the job starts the retired service again.
-3. **Run-time secrets.** `HETZNER_TOKEN` is a run-pinned pipeline variable (trusted branch, `.mozaic/release.yml` only).
-   The release job writes it as `Hosting__Providers__Hetzner__Token` to `~utf-deploy/.config/mozaic-deploy/targets/utf/secrets.env`
-   (mode 600, over the same SSH login, value only on stdin) and the API unit reads that file. The release fails before
-   anything changes when the variable is missing. The other Hetzner settings are the defaults in `appsettings.json`.
-4. **Backups** go to `~utf-deploy/backups/utf-<revision>.dump` (last ten kept), taken by the pipeline with the
-   database service file and password file already in `~/.config/mozaic-deploy/targets/utf/`.
+## New installations
 
-## Rollback
+The release creates a private application network, API data/hosting/key-ring volumes, PostgreSQL data and
+socket volumes, and mode-0700 state under `~/.local/share/utf-release`. PostgreSQL 18 is pulled from Docker
+Hub by its pinned digest. It listens only on a Unix socket. The API has its own generated database-owner
+login with no cluster superuser privileges. Credentials and data persist across releases. App images come
+directly from the checked Mozaic archives. The web image contains its nginx and public application configuration.
 
-The previous images keep the tag `:previous`. The job restores them by itself when a check fails. By hand:
+UTF serves HTTP on `127.0.0.1:18081` by default. For an external reverse proxy, set `UTF_WEB_BIND_ADDRESS`
+to a reachable, firewalled host IP. If the pipeline owns HTTPS, supply a PEM certificate chain in `DEPLOY_TLS_CERTIFICATE` and its matching key in
+`DEPLOY_TLS_PRIVATE_KEY` and use the loopback bind. The shared nginx edge uses the same SSH account and Podman
+store as the other locally routed projects. Otherwise configure external HTTPS for `unitedtacticalforces.de` and
+`old.unitedtacticalforces.de`, forwarding the original host and HTTPS scheme to that socket. Redirect the
+`www` and `canary` aliases to the main host. The gateway forwards `/api/` internally. Direct API diagnostics
+are available only on `127.0.0.1:18091`. The pipeline checks the public HTTPS revision and API response before
+acceptance, so the public route must be available for that check. The site can start with an empty database.
 
-```sh
-for r in api web; do podman tag localhost/utf/$r:previous localhost/utf/$r:release; done
-systemctl --user restart utf-api.service utf-web.service
-```
+Optional external service credentials are trusted pipeline variables. The release delivers their values over
+SSH stdin. Omitting a previously supplied value retains the target's setting.
 
-A database restore is `pg_restore` of the matching `~/backups/utf-<revision>.dump`.
+| Capability | Pipeline settings |
+| --- | --- |
+| Cloud worker provisioning | `HETZNER_TOKEN`, `UTF_WORKER_REGISTRY_USER`, `UTF_WORKER_REGISTRY_TOKEN`. Use a read-only Mozaic worker-image credential. Until all three exist the control plane stays paused. The API selects the immutable worker image packaged in the same release. |
+| Steam Web API | `UTF_STEAM_API_KEY` |
+| Discord | `UTF_DISCORD_CLIENT_ID`, `UTF_DISCORD_CLIENT_SECRET`, `UTF_DISCORD_BOT_TOKEN` |
+| SMTP | `UTF_SMTP_HOST`, `UTF_SMTP_PORT`, `UTF_SMTP_USERNAME`, `UTF_SMTP_PASSWORD`, `UTF_SMTP_FROM_ADDRESS`, `UTF_SMTP_FROM_NAME`, `UTF_SMTP_SECURE_SOCKET` |
 
-## Image identity
+Before switching images the pipeline stops the writer, backs up PostgreSQL with the tools in the database
+container, and exports the media, hosting and key-ring volumes at the same boundary. Keep an independent
+off-host backup of the private state, database and volumes if a wiped server must recover existing records.
+The last ten backup directories are kept after successful activation. After a migration or public verification
+failure the prior containers and backups are retained. The next pipeline can fix forward. Restoring a prior
+database is a separate recovery decision. Managed containers use the Podman `unless-stopped` restart policy.
+Automatic recovery after a host reboot also depends on the distribution's Podman restart integration.
 
-`podman load` verifies layers by digest and the image ID is the config digest. The job computes that ID from the
-archive before sending, records it in `release.json` (also printed as `image id`), and later steps, the running-image
-check included, refer to that ID, so a different image under the same name cannot be started by mistake.
+## Existing installations
+
+A complete UTF target directory under `~/.config/mozaic-deploy/targets/utf` selects the established external
+database and systemd deployment path. It keeps existing data ownership, credentials, mounts, ports and service
+units. The release refreshes both application unit files itself. Partial state or retained UTF resources without
+matching configuration stops deployment before initialization. Never discard such state to make a host appear
+empty. Legacy hosts continue to supply their existing `HETZNER_TOKEN` binding to the release.

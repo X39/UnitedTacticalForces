@@ -12,6 +12,7 @@ digest, which this script computes from the archive before sending and records i
 import argparse
 import importlib.util
 import json
+import os
 from pathlib import Path
 import re
 import shlex
@@ -63,11 +64,21 @@ def ssh_arguments(manifest, target, timeout, command=REMOTE_COMMAND):
     if (not re.fullmatch(r"[a-z_][a-z0-9_-]{0,31}", manifest["user"]) or type(manifest["port"]) is not int
             or not 1 <= manifest["port"] <= 65535 or not 30 <= timeout <= 3600):
         raise ValueError("Invalid SSH boundary")
+    user = os.environ.get("DEPLOY_SSH_USER") or manifest["user"]
+    if not re.fullmatch(r"[a-z_][a-z0-9_-]{0,31}", user):
+        raise ValueError("Invalid SSH user")
     files = []
     for field in ("key_file", "known_hosts_file"):
         path = Path(manifest[field])
         if not path.is_absolute() or path.is_symlink():
             raise ValueError("SSH files require absolute regular paths")
+        if field == "known_hosts_file" and os.environ.get("DEPLOY_KNOWN_HOSTS"):
+            pin = os.environ["DEPLOY_KNOWN_HOSTS"].strip()
+            address = host if manifest["port"] == 22 else f"[{host}]:{manifest['port']}"
+            if not re.fullmatch(re.escape(address) + r" ssh-ed25519 [A-Za-z0-9+/]{40,120}={0,2}", pin):
+                raise ValueError("Invalid configured SSH host pin")
+            path = Path(files[0]).with_name("known_hosts")
+            path.write_text(pin + "\n", encoding="ascii")
         metadata = path.stat()
         if not stat.S_ISREG(metadata.st_mode) or not 0 < metadata.st_size <= 65536:
             raise ValueError("Invalid SSH file")
@@ -81,7 +92,7 @@ def ssh_arguments(manifest, target, timeout, command=REMOTE_COMMAND):
             "-oUserKnownHostsFile=" + files[1], "-oClearAllForwardings=yes",
             "-oConnectTimeout=20", "-oConnectionAttempts=1", "-oServerAliveInterval=15",
             "-oServerAliveCountMax=4", "-i", files[0], "-p", str(manifest["port"]),
-            "-oProxyCommand=" + proxy_command, "-l", manifest["user"], host, command]
+            "-oProxyCommand=" + proxy_command, "-l", user, host, command]
 
 
 def push(argv, archive, size_limit, timeout):
