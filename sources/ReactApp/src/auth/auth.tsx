@@ -12,6 +12,7 @@ interface AuthContextValue {
   providersLoading: boolean;
   isLoading: boolean;
   isAuthenticated: boolean;
+  isConfirmedGuest: boolean;
   login(provider: "steam" | "discord", returnUrl?: string): void;
   logout(returnUrl?: string): void;
 }
@@ -55,7 +56,10 @@ export function localReturnUrl(apiUrl?: URL, requestedReturnUrl?: string): strin
 export function AuthProvider({ children }: { children: ReactNode }) {
   const me = useQuery({
     queryKey: queryKeys.me,
-    queryFn: async ({ signal }) => (await identityService.me(signal)) ?? null,
+    queryFn: async ({ signal }) => {
+      const account = await identityService.me(signal);
+      return { user: account ?? undefined, guest: account === null };
+    },
     retry: false,
   });
   const providers = useQuery({
@@ -64,11 +68,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     staleTime: 5 * 60 * 1000,
   });
   const value: AuthContextValue = {
-    user: me.data ?? undefined,
+    user: me.data?.user,
     providers: providers.data ?? { steam: false, discord: false },
     providersLoading: providers.isLoading,
     isLoading: me.isLoading,
-    isAuthenticated: isAuthenticated(me.data ?? undefined),
+    isAuthenticated: isAuthenticated(me.data?.user),
+    isConfirmedGuest: me.isSuccess && !me.isFetching && me.data?.guest === true,
     login(provider, returnUrl) {
       const target = getApiClient().url(`users/login/${provider}`);
       target.searchParams.set("returnUrl", localReturnUrl(target, returnUrl));

@@ -7,7 +7,8 @@ import { publicPageService, queryKeys } from "@/api/services";
 import { ActionAnchor, ActionLink } from "@/components/ActionControl";
 import { Markdown, PageHeader } from "@/components/primitives";
 import { PublicHero } from "@/components/PublicHero";
-import { EmptyState, ErrorState, LoadingState } from "@/components/StateViews";
+import { PortalPrivacyNotice } from "@/components/PortalPrivacyNotice";
+import { ErrorState, LoadingState } from "@/components/StateViews";
 import { useSiteImage } from "@/app/siteImages";
 
 const text = z.string().catch("");
@@ -222,16 +223,12 @@ export function Component() {
         }
       />
 
+      <PortalPrivacyNotice />
       {query.isLoading && <LoadingState label={t("React_Gdpr_Loading")} />}
       {query.isError && (
         <ErrorState onRetry={() => void query.refetch()} title={t("React_Gdpr_ErrorTitle")}>
           {t("React_Gdpr_ErrorBody")}
         </ErrorState>
-      )}
-      {!query.isLoading && !query.isError && !revision && (
-        <EmptyState title={t("React_Gdpr_UnavailableTitle")}>
-          {t("React_Gdpr_UnavailableBody")}
-        </EmptyState>
       )}
       {revision &&
         (content ? (

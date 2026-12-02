@@ -9,6 +9,7 @@ import { matchRoute, switchToClassic } from "@/app/routes";
 import { canAccessCommandCenter } from "@/auth/claims";
 import { identityService } from "@/api/services";
 import { useAuth } from "@/auth/auth";
+import { AnalyticsPreferences } from "@/components/AnalyticsPreferences";
 import { ActionButton } from "@/components/ActionControl";
 import { SelectField, type SelectOption } from "@/components/FormFields";
 import { ProfileMenu } from "@/components/ProfileMenu";
@@ -99,7 +100,11 @@ export function CommunityLayout({ configuration }: { configuration: PublicConfig
   return (
     <CostConfirmationProvider>
       <FleetLiveUpdatesProvider configuration={configuration}>
-        <div className="site-shell">
+        <div
+          className="site-shell"
+          data-utf-guest={auth.isConfirmedGuest ? true : undefined}
+          data-utf-overlay={menuOpen || loginOpen ? true : undefined}
+        >
           <a className="skip-link" href="#main-content" inert={menuOpen}>
             {t("React_UI_SkipContent")}
           </a>
@@ -191,6 +196,11 @@ export function CommunityLayout({ configuration }: { configuration: PublicConfig
               </p>
             </div>
             <nav aria-label={t("Shared_CommunityFooterLinksAria")}>
+              <AnalyticsPreferences
+                pathname={location.pathname}
+                guest={auth.isConfirmedGuest}
+                suspended={menuOpen || loginOpen}
+              />
               <Link to="/gdpr">{t("Shared_NavMenu_GDPR")}</Link>
               {configuration.Urls.TeamSpeak3 && (
                 <a href={configuration.Urls.TeamSpeak3}>{t("Shared_NavMenu_TeamSpeak3")}</a>

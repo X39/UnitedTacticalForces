@@ -334,7 +334,7 @@ describe("GDPR page", () => {
 
     services.publishedPage.mockResolvedValueOnce({ revision: null });
     renderPage(<GdprPage />);
-    await screen.findByRole("heading", { name: "Privacy notice unavailable", level: 2 });
+    await screen.findByRole("heading", { name: "Data controller and contact", level: 2 });
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 

@@ -148,15 +148,13 @@ describe("expected none answers reach the designed empty state", () => {
   });
 
   it.each([404, 204])(
-    "shows the unavailable GDPR state when the API answers %i",
+    "keeps the portal privacy notice available when the CMS answers %i",
     async (status) => {
       stubApi({ "/api/public-pages/gdpr": status });
       renderWithProviders(<GdprPage />, { route: "/gdpr", path: "/gdpr" });
 
       expect(
-        await screen.findByText(
-          "The GDPR page has not been published from the command center yet.",
-        ),
+        await screen.findByRole("heading", { name: "Optional audience measurement with Umami" }),
       ).toBeInTheDocument();
       expectNoErrorState();
     },

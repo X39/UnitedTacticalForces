@@ -1,4 +1,4 @@
-import { getApiClient } from "@/api/client";
+import { ApiError, getApiClient } from "@/api/client";
 import { apiMethod, apiPath, apiPathWithQuery, fillApiPath, type ApiPath } from "@/api/contract";
 import type {
   AuthenticationProviders,
@@ -45,11 +45,20 @@ const acceptancePaths = {
 } as const satisfies Record<EventAcceptance, ApiPath>;
 
 export const identityService = {
-  me: (signal?: AbortSignal) =>
-    getApiClient().request<FullUser>(apiPath("/users/me"), {
-      signal,
-      expectedStatuses: [204, 401, 404],
-    }),
+  me: async (signal?: AbortSignal) => {
+    try {
+      return (
+        (await getApiClient().request<FullUser>(apiPath("/users/me"), {
+          signal,
+          expectedStatuses: [204, 404],
+        })) ?? undefined
+      );
+    } catch (error) {
+      // Only a 401 confirms that the current visitor has no authenticated principal.
+      if (error instanceof ApiError && error.status === 401) return null;
+      throw error;
+    }
+  },
   providers: (signal?: AbortSignal) =>
     getApiClient().request<AuthenticationProviders>(apiPath("/users/authentication-providers"), {
       signal,

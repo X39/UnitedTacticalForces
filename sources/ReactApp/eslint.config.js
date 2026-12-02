@@ -57,6 +57,7 @@ const restrictedControls = {
 export default [
   { ignores: ["dist", "coverage", "playwright-report", "src/generated/**"] },
   js.configs.recommended,
+  { files: ["src/app/site-analytics.js"], languageOptions: { globals: globals.browser } },
   {
     files: ["*.config.{js,ts}", "scripts/**/*.mjs"],
     languageOptions: { globals: globals.node },

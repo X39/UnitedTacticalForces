@@ -39,7 +39,7 @@ export function Component() {
   ];
 
   return (
-    <div className="unit-page public-page">
+    <div className="unit-page public-page" data-utf-page="unit">
       <PublicHero
         className="editorial-hero"
         style={{ "--hero-image": `url("${heroImage.replaceAll('"', "%22")}")` } as CSSProperties}

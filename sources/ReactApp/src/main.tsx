@@ -16,6 +16,14 @@ const root = createRoot(rootElement);
 async function bootstrap(): Promise<void> {
   try {
     await i18nReady;
+    if (window.self !== window.top && window.location.hostname === "unitedtacticalforces.de") {
+      // The heatmap reference never boots the account, operations or hosting providers.
+      if (["/unit", "/unit/"].includes(window.location.pathname)) {
+        const { UnitHeatmapReference } = await import("@/pages/UnitHeatmapReference");
+        root.render(<UnitHeatmapReference />);
+      }
+      return;
+    }
     const configuration = await loadPublicConfiguration();
     initializeApiClient(configuration);
     root.render(

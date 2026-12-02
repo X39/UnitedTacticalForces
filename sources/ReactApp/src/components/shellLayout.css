@@ -60,3 +60,29 @@
     padding-inline-start: var(--utf-space-xs);
   }
 }
+
+.analytics-preferences {
+  position: fixed;
+  inset-inline-end: var(--utf-space-md);
+  bottom: var(--utf-space-md);
+  z-index: 55;
+  display: grid;
+  gap: var(--utf-space-sm);
+  max-inline-size: min(var(--utf-dialog-width), calc(100vw - var(--utf-dialog-gutter)));
+  max-block-size: calc(100dvh - var(--utf-dialog-gutter));
+  overflow: auto;
+  padding: var(--utf-space-lg);
+  color: var(--utf-text);
+  background: var(--utf-surface-raised);
+  border: 1px solid var(--utf-border-control);
+  border-radius: var(--utf-radius);
+  box-shadow: var(--utf-elevation-2);
+}
+.site-footer .analytics-preferences p {
+  margin: 0;
+  font: inherit;
+  letter-spacing: normal;
+}
+.analytics-preferences h2 {
+  margin: 0;
+}

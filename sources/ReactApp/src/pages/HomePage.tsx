@@ -93,7 +93,7 @@ export function Component() {
   const hasCommunityChannels = Boolean(configuration.Urls.Discord || configuration.Urls.TeamSpeak3);
 
   return (
-    <div className="home-page public-page">
+    <div className="home-page public-page" data-utf-page="home">
       <PublicHero
         className="public-hero--home home-hero"
         innerClassName="home-hero__inner"
