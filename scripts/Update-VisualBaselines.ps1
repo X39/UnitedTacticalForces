@@ -47,10 +47,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-# Playwright 1.62.1 on Ubuntu 24.04 (noble), pinned by the multi-architecture index digest resolved from
-# mcr.microsoft.com on 2026-11-25. Used only to render test pages, never to build or deploy anything. Bumping
+# Playwright 1.65.2 on Ubuntu 24.04 (noble), pinned by the multi-architecture index digest resolved from
+# mcr.microsoft.com on 2026-12-03. Used only to render test pages, never to build or deploy anything. Bumping
 # @playwright/test means bumping this tag and digest together and regenerating every baseline.
-$image = 'mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e'
+$image = 'mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5'
 $npmCacheVolume = 'utf-visual-baselines-npm-cache'
 
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -83,6 +83,18 @@ if ($Update) { $playwrightArguments += ' --update-snapshots' }
 
 $containerScript = @(
     'set -eu',
+    # The browser image includes Node 26, while the React workspace uses Node 24.
+    'case "$(uname -m)" in',
+    '  x86_64) arch=x64; checksum=87245483164e626bcc267117435d5642609c53df37a26cc51d9545cc9956b49a ;;',
+    '  aarch64|arm64) arch=arm64; checksum=bf65da170e4379961830989f2ae8e56cc537797ff836568da955ea66a267a7fd ;;',
+    '  *) echo "Unsupported Node architecture: $(uname -m)" >&2; exit 1 ;;',
+    'esac',
+    'node_root=$(mktemp -d)',
+    'node_archive=node-v24.23.0-linux-$arch',
+    'curl --fail --location --silent --show-error "https://nodejs.org/dist/v24.23.0/$node_archive.tar.gz" --output "$node_root/node.tar.gz"',
+    'echo "$checksum  $node_root/node.tar.gz" | sha256sum --check --strict',
+    'tar -xzf "$node_root/node.tar.gz" -C "$node_root"',
+    'export PATH="$node_root/$node_archive/bin:$PATH"',
     'mkdir -p /work/sources',
     'tar -C /host/sources --exclude=node_modules --exclude=dist --exclude=test-results --exclude=playwright-report --exclude=__screenshots__ -cf - . | tar -C /work/sources -xf -',
     'cd /work/sources/ReactApp',

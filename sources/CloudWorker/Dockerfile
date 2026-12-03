@@ -1,6 +1,6 @@
 # Build from the repository root:
 #   docker build -f sources/CloudWorker/Dockerfile -t utf-cloud-worker .
-FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:3dae2f7699441af56216ff64d5c9b6dfce7cd7dc7f4f71d353d29662b10a384f AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.404@sha256:cf3f65c82e25016f002204a1940137934f5a368b4fa7084b6b744b08a4832eff AS build
 WORKDIR /src
 COPY sources/HostingContracts/HostingContracts.csproj sources/HostingContracts/
 COPY sources/GameServerImplementations/GameServerImplementations.csproj sources/GameServerImplementations/
@@ -15,7 +15,7 @@ RUN dotnet publish sources/CloudWorker/CloudWorker.csproj \
     --no-restore \
     --no-self-contained
 
-FROM mcr.microsoft.com/dotnet/runtime:10.0@sha256:ca17638b4cbab2063771e8943dbe887ea6c0ae00c5fede3498d5938758c85dfe AS runtime
+FROM mcr.microsoft.com/dotnet/runtime:10.0.15@sha256:116e9caba2b281671b9157a5ca8d1171ec0868b5cd00272500ab13a6dc384a48 AS runtime
 ARG DEBIAN_FRONTEND=noninteractive
 ARG STEAMCMD_SHA256=cebf0046bfd08cf45da6bc094ae47aa39ebf4155e5ede41373b579b8f1071e7c
 RUN test "$(dpkg --print-architecture)" = "amd64" \

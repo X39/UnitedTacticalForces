@@ -49,7 +49,7 @@ python3 ci/assemble.py stage-node /workspace/.node
 export PATH="/workspace/.node/bin:$PATH"
 case "$mode" in
     dotnet-release|release)
-        python3 ci/assemble.py stage-dotnet /workspace/.dotnet 201
+        python3 ci/assemble.py stage-dotnet /workspace/.dotnet
         export DOTNET_ROOT=/workspace/.dotnet PATH="/workspace/.dotnet:$PATH"
         ;;
 esac

@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0.201 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.404 AS build
 WORKDIR /src
 
 COPY global.json ./
@@ -23,7 +23,7 @@ RUN dotnet publish sources/WebApp/WebApp.csproj \
     --output /out/web \
     /p:UseAppHost=false
 
-FROM node:24.11.1-alpine AS react-build
+FROM node:24.23.0-alpine AS react-build
 WORKDIR /src
 
 COPY sources/ReactApp/package.json sources/ReactApp/package-lock.json sources/ReactApp/.npmrc ./sources/ReactApp/
@@ -39,7 +39,7 @@ WORKDIR /src/sources/ReactApp
 RUN npm run build
 RUN UTF_REACT_BASE_PATH=/ npm run build:assets
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS api
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.15 AS api
 WORKDIR /app
 
 ENV ASPNETCORE_HTTP_PORTS=8080 \
@@ -64,7 +64,7 @@ USER app
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "X39.UnitedTacticalForces.Api.dll"]
 
-FROM nginx:1.29-alpine AS web
+FROM nginx:1.31-alpine AS web
 
 COPY deploy/nginx.conf /etc/nginx/nginx.conf
 COPY --from=web-publish /out/web/wwwroot/ /usr/share/nginx/html/

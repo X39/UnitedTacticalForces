@@ -14,20 +14,15 @@ sh ci/check-ordinary.sh dotnet-release
     UTF_REACT_BASE_PATH=/ npm run build:assets
 )
 
-# Preserve the worker's pinned SDK family and test its actual Release binaries.
-python3 /workspace/ci/assemble.py stage-dotnet /workspace/.dotnet-worker 302
+# Rebuild and test the worker's actual Release binaries in isolation from the solution build.
 mkdir -p /workspace/.worker-source
-# Exclude the SDK201 build products so SDK302 must compile the worker afresh.
 tar --exclude=bin --exclude=obj -cf /workspace/.worker-source/source.tar \
     sources/HostingContracts sources/GameServerImplementations sources/CloudWorker tests/CloudWorker.Tests
 tar -xf /workspace/.worker-source/source.tar -C /workspace/.worker-source
-printf '{"sdk":{"version":"10.0.302","rollForward":"disable"}}\n' \
-    > /workspace/.worker-source/global.json
+cp /workspace/global.json /workspace/.worker-source/global.json
 (
     cd /workspace/.worker-source
-    export DOTNET_ROOT=/workspace/.dotnet-worker
-    export PATH="$DOTNET_ROOT:$PATH"
-    test "$(dotnet --version)" = 10.0.302
+    dotnet --version
     dotnet restore tests/CloudWorker.Tests/CloudWorker.Tests.csproj --disable-parallel
     dotnet build tests/CloudWorker.Tests/CloudWorker.Tests.csproj --configuration Release \
         --no-restore --maxcpucount:1

@@ -48,7 +48,7 @@ class NodeDistributionTests(unittest.TestCase):
                 patch.object(assembly, 'Base', side_effect=AssertionError('No Node container download')):
             assembly.stage('node', prefix)
         self.assertEqual(opener.open.call_args.args[0].full_url,
-                         'https://nodejs.org/dist/v24.11.1/node-v24.11.1-linux-x64.tar.xz')
+                         'https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz')
         self.assertEqual(response.read.call_args.args[0], len(data) + 1)
 
     def test_extracts_only_tools_with_relocatable_npm_wrappers(self):

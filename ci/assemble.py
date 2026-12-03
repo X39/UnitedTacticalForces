@@ -22,16 +22,15 @@ MANIFEST = 'application/vnd.oci.image.manifest.v1+json'
 INDEX = 'application/vnd.oci.image.index.v1+json'
 CONFIG = 'application/vnd.oci.image.config.v1+json'
 LAYER = 'application/vnd.oci.image.layer.v1.tar'
-NODE_VERSION = '24.11.1'
+NODE_VERSION = '24.23.0'
 NODE_ARCHIVE = f'node-v{NODE_VERSION}-linux-x64'
-NODE_ARCHIVE_SIZE = 30747116
-NODE_ARCHIVE_SHA256 = '60e3b0a8500819514aca603487c254298cd776de0698d3cd08f11dba5b8289a8'
+NODE_ARCHIVE_SIZE = 32290768
+NODE_ARCHIVE_SHA256 = '2fc22187ff0f84142061112bb34fa8e1f5161172f0735b8aa98ba45917fa2369'
 PINS = {
-    '201': ('mcr.microsoft.com/dotnet/sdk', 'c804b88aaca8d6b76f65998427adec3101dcbbf2e52e705e2509eb81263aab0c'),
-    '302': ('mcr.microsoft.com/dotnet/sdk', '3dae2f7699441af56216ff64d5c9b6dfce7cd7dc7f4f71d353d29662b10a384f'),
-    'api': ('mcr.microsoft.com/dotnet/aspnet', 'f879b8a9cb3f6694b8b0c9fa530eb0c39d8920db09c05a7edbd6c4c6c104ae1b'),
-    'web': ('docker.io/library/nginx', '3bcf852aed06467cf075c6105892e4d5a6ebbbafa0ce22d35062db9e90ddef4c'),
-    'worker': ('mcr.microsoft.com/dotnet/runtime', 'ca17638b4cbab2063771e8943dbe887ea6c0ae00c5fede3498d5938758c85dfe'),
+    'sdk': ('mcr.microsoft.com/dotnet/sdk', 'cf3f65c82e25016f002204a1940137934f5a368b4fa7084b6b744b08a4832eff'),
+    'api': ('mcr.microsoft.com/dotnet/aspnet', '446dbac5f41166b69462c29c109999b5bfc893993c4fe112cfe4a25e953272c5'),
+    'web': ('docker.io/library/nginx', '7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae'),
+    'worker': ('mcr.microsoft.com/dotnet/runtime', '116e9caba2b281671b9157a5ca8d1171ec0868b5cd00272500ab13a6dc384a48'),
 }
 # The suites an Ubuntu Noble image's own apt sources use. Both archives serve HTTPS over IPv6.
 ARCHIVES = {
@@ -760,14 +759,14 @@ if __name__ == '__main__':
         command, *arguments = sys.argv[1:]
         if command == 'stage-node' and len(arguments) == 1:
             stage('node', arguments[0])
-        elif command == 'stage-dotnet' and len(arguments) in (1, 2):
-            stage(arguments[1] if len(arguments) == 2 else '201', arguments[0])
+        elif command == 'stage-dotnet' and len(arguments) == 1:
+            stage('sdk', arguments[0])
         elif command == 'assemble' and len(arguments) == 3:
             assemble(*arguments)
         elif command == 'verify' and len(arguments) == 2:
             verify(*arguments)
         else:
-            raise ValueError('usage: stage-node PREFIX | stage-dotnet PREFIX [201|302] | assemble COMPONENT SOURCE OUTPUT')
+            raise ValueError('usage: stage-node PREFIX | stage-dotnet PREFIX | assemble COMPONENT SOURCE OUTPUT')
     except Exception as error:
         print('UTF OCI assembly failed: ' + (str(error) if isinstance(error, ValueError) else type(error).__name__), file=sys.stderr)
         sys.exit(1)

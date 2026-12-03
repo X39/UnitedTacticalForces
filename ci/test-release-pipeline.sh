@@ -12,6 +12,7 @@ for failure in none dotnet-release react-assets worker-test worker-evidence; do
         "$workspace/sources/ReactApp" "$workspace/sources/HostingContracts" \
         "$workspace/sources/GameServerImplementations" "$workspace/sources/CloudWorker" \
         "$workspace/tests/CloudWorker.Tests"
+    cp "$repo_root/global.json" "$workspace/global.json"
     sed "s|/workspace|$workspace|g" "$repo_root/ci/check-and-package-release.sh" \
         > "$workspace/release.sh"
     cat > "$workspace/ci/check-ordinary.sh" <<'CHECK'
@@ -38,8 +39,8 @@ PYTHON
 set -eu
 printf 'dotnet %s\n' "$*" >> "$TRACE"
 if [ "$1" = --version ]; then
-    grep -q '"version":"10.0.302"' global.json
-    printf '10.0.302\n'
+    grep -q '"version": "10.0.404"' global.json
+    printf '10.0.404\n'
 fi
 if [ "$1" = test ]; then
     test "$TMPDIR" = /tmp && test "$TEMP" = /tmp && test "$TMP" = /tmp

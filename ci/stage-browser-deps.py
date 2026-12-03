@@ -15,8 +15,7 @@ import tempfile
 import urllib.request
 
 PINS = {
-    '1.61.0': '19298da4a542f9823673f35f64690518abae7cb07ec925fcf4383b89e2766341',
-    '1.62.1': '75d2d72c89da49d06aa7f6e623987392019aebbc52c09fd8cd6e2c94c7c7d71d',
+    '1.65.2': 'df39c10b10cab1a83daf267b5455e09fd3813b172f581413b6823fbab9580bf1',
 }
 BASE = 'https://mcr.microsoft.com/v2/playwright/'
 GLIBC = re.compile(r'^(ld-linux|ld-[0-9]|libstdc\+\+[-.]|libgcc_s[-.]|lib(c|m|mvec|dl|pthread|rt|resolv|util|anl|'
@@ -122,8 +121,8 @@ def stage(version, root):
     config = json.loads(assembly.fetch(BASE + 'blobs/' + descriptor['digest'],
                                       descriptor['digest'], 1024**2))
     assembly.require(config['os'] == 'linux' and config['architecture'] == 'amd64'
-                     and config['config']['Labels']['org.opencontainers.image.version'] == '22.04',
-                     'browser dependencies must be linux/amd64 Jammy')
+                     and config['config']['Labels']['org.opencontainers.image.version'] == version,
+                     'browser dependencies must match the pinned Linux amd64 Playwright version')
     layers, diff_ids = manifest['layers'], config['rootfs']['diff_ids']
     assembly.require(0 < len(layers) == len(diff_ids) <= 16, 'invalid browser layer count')
     root.mkdir(parents=True)

@@ -11,8 +11,8 @@ mkdir -p "$HOME" "$npm_config_cache" "$UTF_PROOF_DIRECTORY"
 
 # The Chromium revisions must match Microsoft.Playwright in Ui.Tests and the React lockfile.
 case "${1:-}" in
-    dotnet-release) browser_version=1.61.0 ;;
-    react-browser) browser_version=1.62.1 ;;
+    dotnet-release) browser_version=1.65.2 ;;
+    react-browser) browser_version=1.65.2 ;;
     *) browser_version= ;;
 esac
 if [ -n "$browser_version" ]; then
@@ -45,7 +45,7 @@ case "${1:-}" in
     dotnet-release)
         # This browser revision matches Microsoft.Playwright in Ui.Tests.
         export PLAYWRIGHT_BROWSERS_PATH="${UTF_DOTNET_PLAYWRIGHT_BROWSERS_PATH:-$repo_root/.mozaic-work/browsers-dotnet}"
-        npx --yes playwright@1.61.0 install chromium
+        npx --yes playwright@1.65.2 install chromium
         sh ci/check-dotnet-release.sh
         ;;
     react-browser)
