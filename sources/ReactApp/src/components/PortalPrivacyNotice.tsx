@@ -1,10 +1,6 @@
+import { privacyController } from "@/app/privacyController";
 import { useTranslation } from "react-i18next";
 import { ActionAnchor } from "@/components/ActionControl";
-
-const controller = {
-  postal: "Marco Silipo, Beethovenstraße 90, 46145 Oberhausen",
-  email: "marco@silipo.de",
-};
 
 export function PortalPrivacyNotice() {
   const { t } = useTranslation();
@@ -13,9 +9,9 @@ export function PortalPrivacyNotice() {
       <section className="legal-note">
         <h2>{t("React_Analytics_Controller")}</h2>
         <address>
-          {t("React_Analytics_Address", { postal: controller.postal })}
+          {t("React_Analytics_Address", { postal: privacyController.postal })}
           <br />
-          <a href={`mailto:${controller.email}`}>{controller.email}</a>
+          <a href={`mailto:${privacyController.email}`}>{privacyController.email}</a>
         </address>
       </section>
       <section className="cookie-notice">

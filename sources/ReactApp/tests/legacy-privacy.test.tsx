@@ -63,7 +63,7 @@ it("offers refusal on a German private deep link, counts only consented template
   render(<LegacyPrivacy />);
   expect(screen.queryByText("Cookies und Datenschutz")).toBeNull();
   await user.click(screen.getByRole("button", { name: "Datenschutzeinstellungen" }));
-  await user.click(screen.getByRole("button", { name: "Besuche und Heatmaps erlauben" }));
+  await user.click(screen.getByRole("button", { name: "Alles akzeptieren" }));
   await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
   expect(JSON.parse(String(send.mock.calls[0]?.[1].body)).payload).toMatchObject({
     hostname: "old.unitedtacticalforces.de",
@@ -117,3 +117,35 @@ it("projects legacy UI interactions onto normalized maps without serializing for
     root.remove();
   }
 });
+
+it.each([
+  ["en", "Accept all", "Decline all", "Allow visits only", "Privacy settings"],
+  ["de", "Alles akzeptieren", "Alles ablehnen", "Nur Besuche erlauben", "Datenschutzeinstellungen"],
+])(
+  "offers one-click full, minimum and granular choices in %s",
+  async (language, yes, no, visits, settings) => {
+    localStorage.setItem("UtfCulture", language!);
+    const send = vi.fn(async () => new Response(JSON.stringify({ cache: "fixture" })));
+    vi.stubGlobal("fetch", send);
+    const user = userEvent.setup();
+    render(<LegacyPrivacy />);
+    const accept = screen.getByRole("button", { name: yes });
+    const decline = screen.getByRole("button", { name: no });
+    expect(decline.parentElement).toBe(accept.parentElement);
+    expect(decline.className).toBe(accept.className);
+    expect(send).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: visits }));
+    expect(currentPreference()).toMatchObject({ traffic: true, heatmaps: false, replay: false });
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+    await user.click(screen.getByRole("button", { name: settings }));
+    expect(screen.getByRole("button", { name: visits })).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: yes }));
+    expect(currentPreference()).toMatchObject({ traffic: true, heatmaps: true, replay: false });
+    await user.click(screen.getByRole("button", { name: settings }));
+    const reject = screen.getByRole("button", { name: no });
+    reject.focus();
+    await user.keyboard("{Enter}");
+    expect(currentPreference()).toMatchObject({ traffic: false, heatmaps: false, replay: false });
+    expect(screen.getByRole("button", { name: settings })).toHaveFocus();
+  },
+);

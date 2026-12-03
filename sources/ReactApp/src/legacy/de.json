@@ -1,8 +1,6 @@
 {
-  "summary": "UTF verwendet notwendigen Speicher für Anmeldung und Einstellungen. Mit deiner Einwilligung zählt unser selbst betriebener Umami-Dienst Besuche, auch im Kommandobereich und in Formularen. Zusätzlich kannst du Klick- und Scrollkarten erlauben. Deine Wahl gilt in diesem Browser bis zu 180 Tage.",
+  "summary": "Anmeldung und Einstellungen benötigen Speicher. Mit „Alles akzeptieren“ darf unser Umami-Dienst Besuche zählen und Klickpositionen und Lesetiefe messen, auch in der Verwaltung und in Formularen. Eine Sitzungswiedergabe gibt es hier nicht.",
   "visits": "Nur Besuche erlauben",
-  "maps": "Besuche und Heatmaps erlauben",
   "legacy": "Sitzungsaufzeichnungen sind im gesamten früheren Portal deaktiviert. Deine Auswahl gilt für old.unitedtacticalforces.de.",
-  "details": "Datenschutz bei der Reichweitenmessung",
-  "notice": "Datenschutzerklärung lesen"
+  "details": "Datenschutz bei der Reichweitenmessung"
 }

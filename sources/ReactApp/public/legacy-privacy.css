@@ -19,20 +19,24 @@
   color: #edf2f5;
 }
 .utf-legacy-launch {
+  min-height: 2.75rem;
   padding: 0.55rem 0.8rem;
   cursor: pointer;
 }
 .utf-legacy-panel {
-  width: min(36rem, calc(100vw - 1.5rem));
-  padding: clamp(1rem, 3vw, 1.35rem);
-  max-height: 72vh;
-  max-height: 72dvh;
+  width: min(32rem, calc(100% - 1.5rem));
+  padding: clamp(0.9rem, 3vw, 1.5rem);
+  border-block-start: 0.25rem solid #dec982;
+  max-height: 75vh;
+  max-height: 75dvh;
   overflow-y: auto;
   box-shadow: 0 0.75rem 3rem #0005;
 }
 .utf-legacy-panel h2 {
   margin: 0 0 0.5rem;
-  font-size: 1.3rem;
+  color: #edf2f5;
+  font-size: clamp(1.3rem, 4vw, 1.65rem);
+  line-height: 1.2;
 }
 .utf-legacy-panel p {
   margin: 0.55rem 0;
@@ -47,20 +51,27 @@
   font-size: 0.9rem;
 }
 .utf-legacy-actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
 }
+.utf-legacy-actions button:last-child {
+  grid-column: 1 / -1;
+}
 .utf-legacy-actions button {
-  flex: 1 1 8rem;
-  min-height: 44px;
+  width: 100%;
+  min-height: 2.75rem;
   padding: 0.4rem;
-  border: 1px solid #84929b;
+  border: 1px solid #ad9c68;
   border-radius: 0.4rem;
   background: #18262f;
   color: #fff;
   font: inherit;
+  font-weight: 650;
   cursor: pointer;
+}
+.utf-legacy-actions button:hover {
+  background-color: #243641;
 }
 .utf-legacy-actions button[aria-pressed="true"] {
   box-shadow: inset 0 0 0 2px #e6d090;
@@ -76,6 +87,10 @@
 }
 
 .utf-legacy-panel .disclosure__summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
   border: 0;
   padding: 0;
   background: none;

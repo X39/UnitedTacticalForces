@@ -15,7 +15,9 @@ import {
 } from "@/app/communityAnalytics";
 import { screenFor } from "@/app/heatmapScreens";
 import { ActionButton } from "@/components/ActionControl";
-import { CheckboxField } from "@/components/FormFields";
+import { SwitchField } from "@/components/FormFields";
+import { Disclosure } from "@/components/Disclosure";
+import "@/components/shellLayout.css";
 
 interface Props {
   pathname: string;
@@ -134,6 +136,7 @@ function PreferencePanel({
 }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<Choices>(choice);
+  const [individual, setIndividual] = useState(focus);
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (focus) title.current?.focus();
@@ -149,30 +152,47 @@ function PreferencePanel({
       <h2 id="analytics-heading" ref={title} tabIndex={-1}>
         {t("React_Analytics_Banner")}
       </h2>
-      <p>
-        {t("React_Analytics_Summary")} <a href="/gdpr#analytics">{t("Shared_NavMenu_GDPR")}</a>
-      </p>
-      <CheckboxField
-        label={t("React_Analytics_Traffic")}
-        checked={draft.traffic}
-        onChange={(e) => setDraft(e.target.checked ? { ...draft, traffic: true } : declined)}
-      />
-      <CheckboxField
-        label={t("React_Analytics_Heatmaps")}
-        checked={draft.heatmaps}
-        disabled={!draft.traffic}
-        onChange={(e) => setDraft({ ...draft, heatmaps: e.target.checked })}
-      />
-      <CheckboxField
-        label={t("React_Analytics_Replay")}
-        checked={draft.replay}
-        disabled={!draft.traffic}
-        onChange={(e) => setDraft({ ...draft, replay: e.target.checked })}
-      />
-      <div className="header-actions">
+      <p>{t("React_Analytics_Summary")}</p>
+      <div className="analytics-bulk-actions">
+        <ActionButton onClick={() => save({ traffic: true, heatmaps: true, replay: true })}>
+          {t("React_Analytics_Accept")}
+        </ActionButton>
         <ActionButton onClick={() => save(declined)}>{t("React_Analytics_Decline")}</ActionButton>
-        <ActionButton onClick={() => save(draft)}>{t("React_Analytics_Save")}</ActionButton>
       </div>
+      <Disclosure
+        title={t("React_Analytics_Individual")}
+        open={individual}
+        onOpenChange={setIndividual}
+      >
+        <div className="analytics-options">
+          <p>{t("React_Analytics_Dependency")}</p>
+          <SwitchField
+            onLabel={t("React_Analytics_On")}
+            offLabel={t("React_Analytics_Off")}
+            label={t("React_Analytics_Traffic")}
+            checked={draft.traffic}
+            onChange={(e) => setDraft(e.target.checked ? { ...draft, traffic: true } : declined)}
+          />
+          <SwitchField
+            onLabel={t("React_Analytics_On")}
+            offLabel={t("React_Analytics_Off")}
+            label={t("React_Analytics_Heatmaps")}
+            checked={draft.heatmaps}
+            disabled={!draft.traffic}
+            onChange={(e) => setDraft({ ...draft, heatmaps: e.target.checked })}
+          />
+          <SwitchField
+            onLabel={t("React_Analytics_On")}
+            offLabel={t("React_Analytics_Off")}
+            label={t("React_Analytics_Replay")}
+            checked={draft.replay}
+            disabled={!draft.traffic}
+            onChange={(e) => setDraft({ ...draft, replay: e.target.checked })}
+          />
+          <ActionButton onClick={() => save(draft)}>{t("React_Analytics_Save")}</ActionButton>
+        </div>
+      </Disclosure>
+      <a href="/gdpr#analytics">{t("React_Analytics_PrivacyNotice")}</a>
     </section>
   );
 }

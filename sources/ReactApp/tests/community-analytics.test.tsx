@@ -116,8 +116,9 @@ it("sends a fixed public path only after opt-in and stops immediately on withdra
     </MemoryRouter>,
   );
   expect(fetch).not.toHaveBeenCalled();
-  await user.click(screen.getByRole("checkbox", { name: /Count visits/ }));
-  await user.click(screen.getByRole("checkbox", { name: /layout-only playback/ }));
+  await user.click(screen.getByRole("button", { name: "Choose individual options" }));
+  await user.click(screen.getByRole("switch", { name: /Count visits/ }));
+  await user.click(screen.getByRole("switch", { name: /layout-only playback/ }));
   await user.click(screen.getByRole("button", { name: "Save selection" }));
   await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
   expect(parsePreference(localStorage.getItem(preferenceKey))).toMatchObject({
@@ -140,7 +141,7 @@ it("sends a fixed public path only after opt-in and stops immediately on withdra
   expect((request.signal as AbortSignal).aborted).toBe(true);
   expect(fetch).toHaveBeenCalledTimes(1);
   await user.click(screen.getByRole("button", { name: "Privacy settings" }));
-  expect(screen.getByRole("checkbox", { name: /Count visits/ })).not.toBeChecked();
+  expect(screen.getByRole("switch", { name: /Count visits/ })).not.toBeChecked();
   await user.click(screen.getByRole("button", { name: "Decline all" }));
   expect(fetch).toHaveBeenCalledTimes(1);
 });
@@ -246,8 +247,9 @@ it("asks again on a direct signed-in route and permits heatmaps without replay",
   render(<AnalyticsPreferences pathname={route} guest={false} />);
   expect(screen.getByRole("heading", { name: "Cookies and privacy" })).toBeVisible();
   expect(calls).toHaveLength(0);
-  await user.click(screen.getByRole("checkbox", { name: /Count visits/ }));
-  await user.click(screen.getByRole("checkbox", { name: /Measure click positions/ }));
+  await user.click(screen.getByRole("button", { name: "Choose individual options" }));
+  await user.click(screen.getByRole("switch", { name: /Count visits/ }));
+  await user.click(screen.getByRole("switch", { name: /Measure click positions/ }));
   await user.click(screen.getByRole("button", { name: "Save selection" }));
   await waitFor(() => expect(calls).toHaveLength(1));
   window.dispatchEvent(new Event("pagehide"));
@@ -370,3 +372,45 @@ it("honors only a still-valid complete refusal from the old scope and preserves 
   syncPreferences();
   expect(currentPreference()).toBeNull();
 });
+
+it.each([
+  ["en", "Accept all", "Decline all", "Privacy settings", "Choose individual options"],
+  ["de", "Alles akzeptieren", "Alles ablehnen", "Datenschutzeinstellungen", "Einzeln auswählen"],
+])(
+  "offers equal first-layer actions and independent settings in %s",
+  async (locale, yes, no, settings, individual) => {
+    await i18n.changeLanguage(locale);
+    const send = vi.fn(async () => new Response(JSON.stringify({ cache: "fixture" })));
+    vi.stubGlobal("fetch", send);
+    const user = userEvent.setup();
+    const view = render(<AnalyticsPreferences pathname="/" guest={false} />);
+    const accept = screen.getByRole("button", { name: yes });
+    const decline = screen.getByRole("button", { name: no });
+    expect(accept.parentElement).toBe(decline.parentElement);
+    expect(accept.className).toEqual(decline.className);
+    expect(screen.getByRole("button", { name: individual })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    expect(
+      screen.getByText(/layout-only playback|Layout-Wiedergabe/, { selector: "p" }),
+    ).toHaveTextContent(yes!);
+    expect(send).not.toHaveBeenCalled();
+    await user.click(accept);
+    expect(currentPreference()).toMatchObject({ traffic: true, heatmaps: true, replay: true });
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+    await user.click(screen.getByRole("button", { name: settings }));
+    expect(screen.getAllByRole("switch")).toHaveLength(3);
+    for (const toggle of screen.getAllByRole("switch")) expect(toggle).toBeChecked();
+    const reject = screen.getByRole("button", { name: no });
+    reject.focus();
+    await user.keyboard("{Enter}");
+    expect(currentPreference()).toMatchObject(declined);
+    expect(screen.getByRole("button", { name: settings })).toHaveFocus();
+    view.unmount();
+    render(<AnalyticsPreferences pathname="/" guest={false} />);
+    expect(screen.queryByRole("button", { name: yes })).toBeNull();
+    act(() => window.dispatchEvent(new Event("pagehide")));
+    expect(send).toHaveBeenCalledTimes(1);
+  },
+);

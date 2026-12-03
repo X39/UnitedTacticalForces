@@ -1,8 +1,6 @@
 {
-  "summary": "UTF uses necessary storage for sign-in and preferences. With your permission, our self-hosted Umami service can count visits, including in the command center and on forms. You can also allow click and scroll heatmaps. We remember your choices in this browser for up to 180 days.",
+  "summary": "Sign-in and settings use necessary storage. “Accept all” lets our Umami service count visits and map click positions and scroll depth across this portal, including the command center and forms. Session playback is disabled.",
   "visits": "Allow visits only",
-  "maps": "Allow visits and heatmaps",
   "legacy": "Session replay is disabled throughout the legacy portal. These choices apply to old.unitedtacticalforces.de.",
-  "details": "Analytics privacy details",
-  "notice": "Read the privacy notice"
+  "details": "Analytics privacy details"
 }

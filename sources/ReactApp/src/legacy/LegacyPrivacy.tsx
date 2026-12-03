@@ -1,3 +1,4 @@
+import { privacyController } from "@/app/privacyController";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -155,13 +156,14 @@ export function LegacyPrivacy() {
             {t("React_Analytics_Banner")}
           </h2>
           <p>{local.summary}</p>
-          <Disclosure title={local.details} open={details} onOpenChange={setDetails}>
-            {measurementDisclosure}
-          </Disclosure>
-          <p>
-            <ActionAnchor href="/gdpr#legacy-analytics">{local.notice}</ActionAnchor>
-          </p>
           <div className="utf-legacy-actions">
+            <ActionButton
+              type="button"
+              aria-pressed={!!preference?.heatmaps}
+              onClick={() => save(true, true)}
+            >
+              {t("React_Analytics_Accept")}
+            </ActionButton>
             <ActionButton
               type="button"
               aria-pressed={preference ? !preference.traffic : false}
@@ -176,14 +178,15 @@ export function LegacyPrivacy() {
             >
               {local.visits}
             </ActionButton>
-            <ActionButton
-              type="button"
-              aria-pressed={!!preference?.heatmaps}
-              onClick={() => save(true, true)}
-            >
-              {local.maps}
-            </ActionButton>
           </div>
+          <Disclosure title={local.details} open={details} onOpenChange={setDetails}>
+            {measurementDisclosure}
+          </Disclosure>
+          <p>
+            <ActionAnchor href="/gdpr#legacy-analytics">
+              {t("React_Analytics_PrivacyNotice")}
+            </ActionAnchor>
+          </p>
         </section>
       )}
       {report &&
@@ -197,8 +200,10 @@ export function LegacyPrivacy() {
             <h2>{t("React_Analytics_NoticeTitle")}</h2>
             {measurementDisclosure}
             <p>
-              {t("React_Analytics_Controller")} · Marco Silipo, Beethovenstraße 90, 46145 Oberhausen
-              · <ActionAnchor href="mailto:marco@silipo.de">marco@silipo.de</ActionAnchor>
+              {t("React_Analytics_Controller")} · {privacyController.postal} ·{" "}
+              <ActionAnchor href={`mailto:${privacyController.email}`}>
+                {privacyController.email}
+              </ActionAnchor>
             </p>
             <p>{t("React_Analytics_Rights")}</p>
             <ActionButton
