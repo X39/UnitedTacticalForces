@@ -2,7 +2,7 @@ version: 1
 triggers: [pull_request, trusted_branch]
 jobs:
   react-tests:
-    image: docker.io/library/rust@sha256:6ae102bdbf528294bc79ad6e1fae682f6f7c2a6e6621506ba959f9685b308a55
+    image: docker.io/library/rust@sha256:49b7b30d7c9511319995d1d5f6ad7a1859588064d6d8cb67dac487c548d71d86
     runs_on:
       labels:
         host-profile: fedora-44-cloud-v1
@@ -23,7 +23,7 @@ jobs:
       - name: Check React contracts, locales, formatting, lint, types and unit tests
         run: sh ci/build.sh react-tests
   react-browser:
-    image: docker.io/library/rust@sha256:6ae102bdbf528294bc79ad6e1fae682f6f7c2a6e6621506ba959f9685b308a55
+    image: docker.io/library/rust@sha256:49b7b30d7c9511319995d1d5f6ad7a1859588064d6d8cb67dac487c548d71d86
     runs_on:
       labels:
         host-profile: fedora-44-cloud-v1
@@ -53,7 +53,7 @@ jobs:
         run: sh ci/build.sh react-browser-optional
   dotnet-release:
     when: [pull_request]
-    image: docker.io/library/rust@sha256:6ae102bdbf528294bc79ad6e1fae682f6f7c2a6e6621506ba959f9685b308a55
+    image: docker.io/library/rust@sha256:49b7b30d7c9511319995d1d5f6ad7a1859588064d6d8cb67dac487c548d71d86
     needs:
       - react-tests
     runs_on:
@@ -95,7 +95,7 @@ jobs:
     needs:
       - react-tests
       - react-browser
-    image: docker.io/library/rust@sha256:6ae102bdbf528294bc79ad6e1fae682f6f7c2a6e6621506ba959f9685b308a55
+    image: docker.io/library/rust@sha256:49b7b30d7c9511319995d1d5f6ad7a1859588064d6d8cb67dac487c548d71d86
     runs_on:
       labels:
         host-profile: fedora-44-cloud-v1
