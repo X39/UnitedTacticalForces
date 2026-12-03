@@ -1,7 +1,9 @@
 import "./site-analytics.js";
+import { screenFor } from "@/app/heatmapScreens";
+import { heatmapGeometry } from "@/app/heatmapGeometry";
 
 export const productionHost = "unitedtacticalforces.de";
-export const preferenceKey = "utf.analytics.v1";
+export const preferenceKey = "utf.analytics.v2";
 export const lifetime = 180 * 24 * 60 * 60 * 1000;
 
 export interface Choices {
@@ -72,22 +74,19 @@ export function savePreferences(choice: Choices) {
   };
   try {
     localStorage.setItem(preferenceKey, JSON.stringify(preference));
+    localStorage.removeItem("utf.analytics.v1");
   } catch {
     /* The choice applies to this page when storage is disabled. */
   }
   listeners.forEach((listener) => listener());
 }
 
-export function publicPage(): "/" | "/unit" | null {
-  if (!document.querySelector("[data-utf-guest]")) return null;
-  const path = location.pathname;
-  if (path === "/" && document.querySelector('[data-utf-page="home"]')) return "/";
-  if ((path === "/unit" || path === "/unit/") && document.querySelector('[data-utf-page="unit"]'))
-    return "/unit";
-  return null;
-}
 function unitVisible() {
-  return publicPage() === "/unit" && !document.querySelector("[data-utf-overlay],dialog[open]");
+  return (
+    ["/unit", "/unit/"].includes(location.pathname) &&
+    Boolean(document.querySelector('[data-utf-guest] [data-utf-page="unit"]')) &&
+    !document.querySelector("[data-utf-overlay],dialog[open]")
+  );
 }
 export function unitElement(node: Element) {
   return Boolean(
@@ -97,7 +96,7 @@ export function unitElement(node: Element) {
 }
 interface SiteClient {
   refresh(): Promise<void>;
-  destroy(): void;
+  destroy(navigated?: boolean): void;
 }
 declare global {
   interface Window {
@@ -106,29 +105,25 @@ declare global {
       hosts: string[];
       page(): string | null;
       choice(): Choices;
-      acceptClick(event: MouseEvent): boolean;
-      allowScroll(): boolean;
+      heatmap: ReturnType<typeof heatmapGeometry>;
+      allowReplayClick(event: MouseEvent): boolean;
       allowReplay(): boolean;
       allowReplayBox(element: Element): boolean;
     }): SiteClient;
   }
 }
-export function startPublicAnalytics() {
+export function startSiteAnalytics(pathname: string) {
+  const screen = screenFor(pathname);
+  if (!screen) return null;
   return window.createSiteAnalytics({
     website: "a429d64a-4d28-43c1-a3e4-8f69ecdeba8f",
     hosts: [productionHost],
-    page: publicPage,
-    choice() {
-      const current = currentPreference() ?? declined;
-      return {
-        traffic: current.traffic,
-        heatmaps: current.heatmaps && unitVisible(),
-        replay: current.replay && unitVisible(),
-      };
-    },
-    acceptClick: (event) =>
-      event.target instanceof Element && unitVisible() && unitElement(event.target),
-    allowScroll: unitVisible,
+    // The router may still be loading the next screen. Never attribute a click
+    // on a different document to this visit, even if it shares a route template.
+    page: () => (location.pathname === pathname ? screen.page : null),
+    choice: () => currentPreference() ?? declined,
+    heatmap: heatmapGeometry(screen),
+    allowReplayClick: (event) => event.target instanceof Element && unitElement(event.target),
     allowReplay: unitVisible,
     allowReplayBox: unitElement,
   });

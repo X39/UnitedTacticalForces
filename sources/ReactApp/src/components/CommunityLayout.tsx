@@ -9,7 +9,7 @@ import { matchRoute, switchToClassic } from "@/app/routes";
 import { canAccessCommandCenter } from "@/auth/claims";
 import { identityService } from "@/api/services";
 import { useAuth } from "@/auth/auth";
-import { AnalyticsPreferences } from "@/components/AnalyticsPreferences";
+import { openAnalyticsPreferences } from "@/components/AnalyticsPreferences";
 import { ActionButton } from "@/components/ActionControl";
 import { SelectField, type SelectOption } from "@/components/FormFields";
 import { ProfileMenu } from "@/components/ProfileMenu";
@@ -196,11 +196,14 @@ export function CommunityLayout({ configuration }: { configuration: PublicConfig
               </p>
             </div>
             <nav aria-label={t("Shared_CommunityFooterLinksAria")}>
-              <AnalyticsPreferences
-                pathname={location.pathname}
-                guest={auth.isConfirmedGuest}
-                suspended={menuOpen || loginOpen}
-              />
+              <ActionButton
+                variant="ghost"
+                size="compact"
+                data-privacy-controls
+                onClick={openAnalyticsPreferences}
+              >
+                {t("React_Analytics_Settings")}
+              </ActionButton>
               <Link to="/gdpr">{t("Shared_NavMenu_GDPR")}</Link>
               {configuration.Urls.TeamSpeak3 && (
                 <a href={configuration.Urls.TeamSpeak3}>{t("Shared_NavMenu_TeamSpeak3")}</a>

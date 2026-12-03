@@ -1,0 +1,109 @@
+/* Each percentage is also used to place the normalized points in the dashboard. */
+body {
+  margin: 0;
+  color: #e7edf3;
+  background: #0b1017;
+  font:
+    14px/1.35 system-ui,
+    sans-serif;
+}
+.heatmap-reference {
+  position: relative;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+.reference-region,
+.reference-surface {
+  position: absolute;
+  box-sizing: border-box;
+  padding: clamp(0.4rem, 2vmin, 1.25rem);
+  overflow: hidden;
+  border: 1px solid #536376;
+  background: #172330;
+}
+.reference-header,
+.reference-footer,
+.reference-navigation {
+  background: #0d1620;
+}
+.reference-main,
+.reference-surface {
+  display: flex;
+  flex-direction: column;
+  gap: 2vmin;
+}
+.reference-surface {
+  inset: 0;
+}
+.heatmap-reference aside {
+  position: absolute;
+  inset: auto 0.4rem 0.3rem auto;
+  max-width: 95%;
+  background: #172330;
+  color: #d9bd73;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.74rem;
+  overflow-wrap: anywhere;
+}
+.reference-outline {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 2vmin;
+  flex: 1;
+  min-height: 0;
+}
+.reference-outline > div {
+  border: 1px solid #475767;
+  background: #1b2939;
+  padding: 1.5vmin;
+  display: grid;
+  align-content: center;
+  gap: 1vmin;
+}
+.reference-outline i {
+  display: block;
+  max-width: 80%;
+  height: 0.55vmin;
+  background: #536677;
+}
+.reference-outline i:nth-child(2) {
+  max-width: 61%;
+}
+.reference-outline i:nth-child(3) {
+  max-width: 44%;
+}
+.outline-directory,
+.outline-table,
+.outline-editor,
+.outline-article,
+.outline-navigation,
+.outline-dialog,
+.outline-authentication,
+.outline-not-found {
+  grid-template-columns: 1fr;
+}
+.outline-directory > div,
+.outline-table > div {
+  grid-template-columns: repeat(3, 1fr);
+  align-content: center;
+}
+.outline-article {
+  padding-inline: 7%;
+}
+.outline-article > div,
+.outline-navigation > div {
+  border-width: 0 0 1px;
+}
+.outline-editor > div {
+  border-radius: 0.3rem;
+  grid-template-columns: 1fr 3fr;
+}
+.outline-dialog,
+.outline-authentication,
+.outline-not-found {
+  margin: 4vh auto;
+  width: 70%;
+  max-width: 42rem;
+}

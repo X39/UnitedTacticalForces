@@ -65,7 +65,7 @@
   position: fixed;
   inset-inline-end: var(--utf-space-md);
   bottom: var(--utf-space-md);
-  z-index: 55;
+  z-index: 1100;
   display: grid;
   gap: var(--utf-space-sm);
   max-inline-size: min(var(--utf-dialog-width), calc(100vw - var(--utf-dialog-gutter)));
@@ -78,11 +78,27 @@
   border-radius: var(--utf-radius);
   box-shadow: var(--utf-elevation-2);
 }
-.site-footer .analytics-preferences p {
+.analytics-preferences p {
   margin: 0;
   font: inherit;
   letter-spacing: normal;
 }
 .analytics-preferences h2 {
   margin: 0;
+}
+
+.portal-privacy-launcher {
+  position: fixed;
+  inset-inline-start: var(--utf-space-sm);
+  bottom: var(--utf-space-sm);
+  z-index: 75;
+  background: var(--utf-surface-raised);
+}
+
+.analytics-preferences::before {
+  content: "";
+  align-self: start;
+  width: 3rem;
+  height: 0.2rem;
+  background: var(--gold-bright);
 }

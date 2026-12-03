@@ -1,55 +1,64 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+
 import {
   currentPreference,
   declined,
   preferenceKey,
   productionHost,
   savePreferences,
-  startPublicAnalytics,
+  startSiteAnalytics,
   subscribePreferences,
   syncPreferences,
   type Choices,
 } from "@/app/communityAnalytics";
+import { screenFor } from "@/app/heatmapScreens";
 import { ActionButton } from "@/components/ActionControl";
 import { CheckboxField } from "@/components/FormFields";
 
 interface Props {
   pathname: string;
   guest: boolean;
-  suspended: boolean;
+}
+
+export function openAnalyticsPreferences() {
+  window.dispatchEvent(new Event("utf-privacy-settings"));
 }
 
 export function AnalyticsPreferences(props: Props) {
-  if (location.hostname !== productionHost || window.self !== window.top) return null;
+  if (
+    location.hostname !== productionHost ||
+    window.self !== window.top ||
+    !screenFor(props.pathname)
+  )
+    return null;
   return <Preferences {...props} />;
 }
 
-function Preferences({ pathname, guest, suspended }: Props) {
+function Preferences({ pathname, guest }: Props) {
   const { t } = useTranslation();
   const preference = useSyncExternalStore(subscribePreferences, currentPreference);
   const [editing, setEditing] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
-  const client = useRef<ReturnType<typeof startPublicAnalytics> | null>(null);
-  const eligible = guest && ["/", "/unit", "/unit/"].includes(pathname);
-  const open = !suspended && (editing || (eligible && preference === null));
+  const client = useRef<ReturnType<typeof startSiteAnalytics>>(null);
+  const open = editing || preference === null;
 
   useLayoutEffect(() => {
-    const measured = startPublicAnalytics();
+    const measured = startSiteAnalytics(pathname);
+    if (!measured) return;
     client.current = measured;
     const stop = subscribePreferences(() => {
       void measured.refresh();
     });
     return () => {
       stop();
-      measured.destroy();
+      measured.destroy(location.pathname !== pathname);
       client.current = null;
     };
-  }, []);
+  }, [pathname]);
   useLayoutEffect(() => {
     void client.current?.refresh();
-  }, [pathname, guest, suspended, open, preference]);
+  }, [pathname, guest, open, preference]);
   useEffect(() => {
     const storage = (e: StorageEvent) => {
       if (!e.key || e.key === preferenceKey) syncPreferences();
@@ -57,9 +66,12 @@ function Preferences({ pathname, guest, suspended }: Props) {
     const restore = (e: PageTransitionEvent) => {
       if (e.persisted) syncPreferences();
     };
+    const edit = () => setEditing(true);
+    addEventListener("utf-privacy-settings", edit);
     addEventListener("storage", storage);
     addEventListener("pageshow", restore);
     return () => {
+      removeEventListener("utf-privacy-settings", edit);
       removeEventListener("storage", storage);
       removeEventListener("pageshow", restore);
     };
@@ -88,6 +100,7 @@ function Preferences({ pathname, guest, suspended }: Props) {
     <>
       <ActionButton
         ref={opener}
+        className="portal-privacy-launcher"
         data-privacy-controls
         variant="ghost"
         size="compact"
@@ -133,10 +146,10 @@ function PreferencePanel({
       data-utf-overlay
     >
       <h2 id="analytics-heading" ref={title} tabIndex={-1}>
-        {t("React_Analytics_Settings")}
+        {t("React_Analytics_Banner")}
       </h2>
       <p>
-        {t("React_Analytics_Summary")} <Link to="/gdpr">{t("Shared_NavMenu_GDPR")}</Link>
+        {t("React_Analytics_Summary")} <a href="/gdpr#analytics">{t("Shared_NavMenu_GDPR")}</a>
       </p>
       <CheckboxField
         label={t("React_Analytics_Traffic")}

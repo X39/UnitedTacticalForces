@@ -105,6 +105,12 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
+      rolldownOptions: {
+        input: {
+          portal: fileURLToPath(new URL("./index.html", import.meta.url)),
+          heatmap: fileURLToPath(new URL("./heatmap-reference.html", import.meta.url)),
+        },
+      },
       outDir: env.UTF_REACT_BASE_PATH === "/" ? "dist-root" : "dist",
       sourcemap: true,
       manifest: true,

@@ -1,12 +1,19 @@
 import { FluentProvider, webDarkTheme, type Theme } from "@fluentui/react-components";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useMemo, type ComponentType } from "react";
-import { createBrowserRouter, RouterProvider, type RouteObject } from "react-router";
+import {
+  createBrowserRouter,
+  RouterProvider,
+  Outlet,
+  useLocation,
+  type RouteObject,
+} from "react-router";
 import type { PublicConfiguration } from "@/app/config";
 import { routeManifest } from "@/app/routes";
 import { RouteCertificationGate } from "@/app/RouteCertificationGate";
 import { SiteImagesProvider } from "@/app/siteImages";
-import { AuthProvider } from "@/auth/auth";
+import { AuthProvider, useAuth } from "@/auth/auth";
+import { AnalyticsPreferences } from "@/components/AnalyticsPreferences";
 import { AppToastProvider } from "@/components/AppToasts";
 import { NotFoundPage } from "@/components/NotFoundPage";
 import { CommandCenterLayout } from "@/components/CommandCenterLayout";
@@ -544,6 +551,17 @@ function withRouteErrorElement(route: RouteObject): RouteObject {
   return { ...route, errorElement: <RouteErrorPage /> };
 }
 
+function PortalLayout() {
+  const location = useLocation();
+  const auth = useAuth();
+  return (
+    <>
+      <Outlet />
+      <AnalyticsPreferences pathname={location.pathname} guest={auth.isConfirmedGuest} />
+    </>
+  );
+}
+
 function createRoutes(configuration: PublicConfiguration): RouteObject[] {
   return [
     {
@@ -607,7 +625,9 @@ export function App({ configuration }: { configuration: PublicConfiguration }) {
   );
   const router = useMemo(
     () =>
-      createBrowserRouter(createRoutes(configuration), { basename: routeManifest.reactBasePath }),
+      createBrowserRouter([{ element: <PortalLayout />, children: createRoutes(configuration) }], {
+        basename: routeManifest.reactBasePath,
+      }),
     [configuration],
   );
   return (

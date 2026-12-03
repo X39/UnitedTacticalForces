@@ -11,13 +11,15 @@ import {
   lifetime,
   parsePreference,
   preferenceKey,
-  publicPage,
   savePreferences,
-  startPublicAnalytics,
+  startSiteAnalytics,
   syncPreferences,
-  unitElement,
 } from "@/app/communityAnalytics";
 import { AnalyticsPreferences } from "@/components/AnalyticsPreferences";
+import { referenceFor, referencePath, regions, screenFor } from "@/app/heatmapScreens";
+import { routeManifest } from "@/app/routes";
+import { heatmapGeometry } from "@/app/heatmapGeometry";
+import { HeatmapReference } from "@/pages/HeatmapReference";
 import { UnitHeatmapReference } from "@/pages/UnitHeatmapReference";
 
 beforeEach(async () => {
@@ -43,41 +45,49 @@ it("expires invalid permissions and makes maps and playback depend on visit stat
   });
 });
 
-it("requires both a signed-out shell and its matching public page and refuses member or gameplay URLs", () => {
-  const { container } = render(
-    <div data-utf-guest>
-      <div data-utf-page="unit">
-        <h2>Public heading</h2>
-        <form>
-          <span>Private</span>
-        </form>
-      </div>
-      <aside>Out of scope</aside>
-    </div>,
-  );
-  window.history.replaceState({}, "", "/unit");
-  expect(publicPage()).toBe("/unit");
-  expect(unitElement(screen.getByText("Public heading"))).toBe(true);
-  expect(unitElement(screen.getByText("Private"))).toBe(false);
-  expect(unitElement(screen.getByText("Out of scope"))).toBe(false);
-  for (const path of [
-    "/",
-    "/join",
-    "/events/upcoming",
-    "/members",
-    "/authentication/return",
-    "/unit/kassenbuch",
-    "/command",
-    "/gdpr",
-  ]) {
-    window.history.replaceState({}, "", path);
-    expect(publicPage()).toBeNull();
+it("maps every portal route and alias to an existing data-free reference", () => {
+  const values: Record<string, string> = {
+    guid: "ac705c78-c385-4bde-b5fb-06d4d7ccd390",
+    long: "99805",
+    text: "personal-secret",
+  };
+  for (const route of routeManifest.routes) {
+    for (const pattern of [route.canonical, ...route.aliases]) {
+      const actual = pattern.replace(
+        /\{[^}:]+(?::([^}]+))?\}/g,
+        (_match, kind: string | undefined) => values[kind ?? "text"]!,
+      );
+      const screen = screenFor(actual);
+      expect(screen?.page).not.toBe("/not-found");
+      expect(screen?.page).not.toMatch(/ac705c78|99805|personal-secret/);
+      expect(screen && referenceFor(referencePath(screen))?.screen).toEqual(screen);
+    }
   }
-  window.history.replaceState({}, "", "/unit");
-  container.firstElementChild?.removeAttribute("data-utf-guest");
-  expect(publicPage()).toBeNull();
+  expect(screenFor("/command/content/pages/personal-secret/edit")?.page).toBe(
+    "/command/content/pages/~slug/edit",
+  );
+  expect(screenFor("/authentication/secret-signin-action")?.page).toBe("/authentication/~action");
+  expect(screenFor("/otherwise-sensitive-location")?.page).toBe("/not-found");
+  expect(screenFor("/api/users/me")).toBeNull();
+  expect(screenFor("/__heatmap/command")).toBeNull();
+  expect(referenceFor("/__heatmap/command/members/secret-user")).toBeNull();
 });
 
+it("renders an isolated representative command editor and separate scroll surfaces", () => {
+  vi.stubGlobal("innerWidth", 1440);
+  const fetch = vi.fn();
+  vi.stubGlobal("fetch", fetch);
+  const screen = screenFor("/command/content/pages/private-title/edit")!;
+  const view = render(<HeatmapReference screen={screen} />);
+  expect(view.container.querySelector(".reference-navigation")).not.toBeNull();
+  expect(view.container.querySelector(".outline-editor")).not.toBeNull();
+  expect(view.container.textContent).not.toContain("private-title");
+  const surface = referenceFor(referencePath(screen) + "/_surface/dialog-2")!;
+  view.rerender(<HeatmapReference {...surface} />);
+  expect(view.container.querySelector(".reference-surface .outline-dialog")).not.toBeNull();
+  expect(view.container.querySelector("form,input,[data-privacy-controls]")).toBeNull();
+  expect(fetch).not.toHaveBeenCalled();
+});
 it("keeps a dashboard background independent of the portal and network", () => {
   const fetch = vi.fn();
   vi.stubGlobal("fetch", fetch);
@@ -100,12 +110,12 @@ it("sends a fixed public path only after opt-in and stops immediately on withdra
     <MemoryRouter>
       <div data-utf-guest>
         <div data-utf-page="home" />
-        <AnalyticsPreferences pathname="/" guest suspended={false} />
+        <AnalyticsPreferences pathname="/" guest />
       </div>
     </MemoryRouter>,
   );
   expect(fetch).not.toHaveBeenCalled();
-  await user.click(screen.getByRole("checkbox", { name: /Count signed-out visits/ }));
+  await user.click(screen.getByRole("checkbox", { name: /Count visits/ }));
   await user.click(screen.getByRole("checkbox", { name: /layout-only playback/ }));
   await user.click(screen.getByRole("button", { name: "Save selection" }));
   await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
@@ -128,8 +138,8 @@ it("sends a fixed public path only after opt-in and stops immediately on withdra
   });
   expect((request.signal as AbortSignal).aborted).toBe(true);
   expect(fetch).toHaveBeenCalledTimes(1);
-  await user.click(screen.getByRole("button", { name: "Analytics settings" }));
-  expect(screen.getByRole("checkbox", { name: /Count signed-out visits/ })).not.toBeChecked();
+  await user.click(screen.getByRole("button", { name: "Privacy settings" }));
+  expect(screen.getByRole("checkbox", { name: /Count visits/ })).not.toBeChecked();
   await user.click(screen.getByRole("button", { name: "Decline all" }));
   expect(fetch).toHaveBeenCalledTimes(1);
 });
@@ -195,7 +205,7 @@ it("publishes only unit-page boxes and coordinates to the mocked recorder", asyn
     vi.spyOn(element, "getBoundingClientRect").mockReturnValue(bounds);
   }
   savePreferences({ traffic: true, heatmaps: true, replay: true });
-  const client = startPublicAnalytics();
+  const client = startSiteAnalytics(location.pathname)!;
   try {
     await client.refresh();
     window.dispatchEvent(new Event("pagehide"));
@@ -213,4 +223,77 @@ it("publishes only unit-page boxes and coordinates to the mocked recorder", asyn
   } finally {
     client.destroy();
   }
+});
+
+it("asks again on a direct signed-in route and permits heatmaps without replay", async () => {
+  const calls: { type: string; payload: Record<string, unknown> }[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (_url: string, init: RequestInit) => {
+      calls.push(JSON.parse(String(init.body)));
+      return new Response(JSON.stringify({ cache: "test-only" }));
+    }),
+  );
+  localStorage.setItem(
+    "utf.analytics.v1",
+    JSON.stringify({ traffic: true, heatmaps: true, replay: true, expires: Date.now() + lifetime }),
+  );
+  const route = "/command/content/pages/private-title/edit";
+  history.replaceState({}, "", route + "?search=secret#note");
+  const user = userEvent.setup();
+  render(<AnalyticsPreferences pathname={route} guest={false} />);
+  expect(screen.getByRole("heading", { name: "Cookies and privacy" })).toBeVisible();
+  expect(calls).toHaveLength(0);
+  await user.click(screen.getByRole("checkbox", { name: /Count visits/ }));
+  await user.click(screen.getByRole("checkbox", { name: /Measure click positions/ }));
+  await user.click(screen.getByRole("button", { name: "Save selection" }));
+  await waitFor(() => expect(calls).toHaveLength(1));
+  window.dispatchEvent(new Event("pagehide"));
+  expect(calls.map((c) => c.type)).toEqual(["event", "heatmap"]);
+  expect(calls[0]?.payload.url).toBe("/command/content/pages/~slug/edit");
+  expect(JSON.stringify(calls)).not.toMatch(/private-title|secret|#note/);
+  expect(localStorage.getItem("utf.analytics.v1")).toBeNull();
+  expect(screen.getByRole("button", { name: "Privacy settings" })).toBeVisible();
+});
+it("maps private inputs by position only, with distinct scroll depths and no privacy-panel events", () => {
+  const screen = screenFor("/settings")!;
+  const maps = heatmapGeometry(screen);
+  const { container } = render(
+    <main>
+      <form>
+        <textarea defaultValue="private message" />
+        <textarea defaultValue="private draft" />
+      </form>
+      <div data-privacy-controls>
+        <input defaultValue="private selection" />
+      </div>
+    </main>,
+  );
+  const [first, second] = Array.from(container.querySelectorAll("textarea"));
+  for (const node of [first!, second!]) {
+    Object.defineProperties(node, {
+      scrollHeight: { value: 400 },
+      clientHeight: { value: 100 },
+      scrollTop: { value: 100 },
+      scrollWidth: { value: 250 },
+    });
+  }
+  const points = maps.clicks(second!, 40, 20);
+  expect(points.map((point) => point.url)).toEqual([
+    "/__heatmap/settings",
+    "/__heatmap/settings/_surface/editor-2",
+  ]);
+  expect(maps.scroll(first!)).toMatchObject({
+    url: "/__heatmap/settings/_surface/editor-1",
+    scrollPct: 50,
+  });
+  expect(maps.scroll(second!)).toMatchObject({
+    url: "/__heatmap/settings/_surface/editor-2",
+    scrollPct: 50,
+  });
+  expect(JSON.stringify(points)).not.toMatch(/private|textarea|draft|message/);
+  expect(maps.clicks(container.querySelector("input")!, 10, 10)).toEqual([]);
+  expect(maps.scroll(container.querySelector("input")!)).toBeNull();
+  expect(regions(true, false).main[0]).toBeGreaterThan(0);
+  expect(regions(true, true).main[0]).toBe(0);
 });

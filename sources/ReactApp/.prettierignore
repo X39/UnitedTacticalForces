@@ -4,6 +4,3 @@ playwright-report
 src/generated/api.ts
 package-lock.json
 openapi/*.json
-
-# Shared first-party collector is synchronized byte-for-byte across the sites.
-src/app/site-analytics.js
