@@ -123,13 +123,12 @@ export function preprocessMarkdigBlocks(markdown: string): string {
     const line = lines[index] ?? "";
     if (/^\s*\^\^\^\s*$/.test(line)) {
       const body: string[] = [];
-      let caption = "";
       index += 1;
       while (index < lines.length && !/^\s*\^\^\^/.test(lines[index] ?? "")) {
         body.push(lines[index] ?? "");
         index += 1;
       }
-      caption = (lines[index] ?? "").replace(/^\s*\^\^\^\s*/, "");
+      const caption = (lines[index] ?? "").replace(/^\s*\^\^\^\s*/, "");
       output.push("::::figure", ...body);
       if (caption) output.push(":::figcaption", caption, ":::");
       output.push("::::");

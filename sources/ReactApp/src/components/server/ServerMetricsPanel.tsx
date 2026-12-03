@@ -1,5 +1,5 @@
 import { Warning16Regular } from "@fluentui/react-icons";
-import { useId, useMemo, useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "@/app/format";
 import { useNow } from "@/app/useNow";
@@ -26,6 +26,7 @@ import "@/components/server/metrics.css";
 
 /** How often the held reading is checked against its stale threshold, in milliseconds. */
 const reageIntervalMs = 5000;
+const readMonotonicClock = () => performance.now();
 
 /**
  * How often the right edge of the charts moves, in milliseconds: one bucket of the finest range. A coarser clock
@@ -69,10 +70,7 @@ export function ServerMetricsPanel({ server }: { server: GameServer }) {
   const shownRange = history.data === undefined ? range : parseRange(history.data.range, range);
   const chartClock = useNow(chartClockIntervalMs);
   const paused = useDelayedDisconnect();
-  const tick = useNow(reageIntervalMs);
-  // The tick only schedules the re-check; the age itself is measured on the monotonic performance.now() timeline.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const nowMs = useMemo(() => performance.now(), [tick]);
+  const nowMs = useNow(reageIntervalMs, true, readMonotonicClock);
 
   function chooseRange(next: ServerMetricsRange): void {
     if (next === range) return;

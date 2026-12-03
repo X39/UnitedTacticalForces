@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router";
 import { formatDateTime } from "@/app/format";
 import { formatResource } from "@/app/i18n";
 import type { TranslationKey } from "@/app/localizationTypes";
+import { useNow } from "@/app/useNow";
 import { useAuth } from "@/auth/auth";
 import { canEditEvent, canManageEvents } from "@/auth/claims";
 import { ActionButton, ActionLink } from "@/components/ActionControl";
@@ -81,7 +82,7 @@ export function Component() {
   const [search, setSearch] = useState("");
   const [hostedByMeOnly, setHostedByMeOnly] = useState(false);
   const [take, setTake] = useState(pageSize);
-  const now = Date.now();
+  const now = useNow(30_000, authorized);
   const query = useQuery({
     queryKey: ["command-center", "event-admin", { take, hostedByMeOnly }],
     queryFn: ({ signal }) => loadEventAdminSnapshot(take, hostedByMeOnly, signal),

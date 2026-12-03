@@ -459,7 +459,6 @@ export function CreateServerPage() {
     if (advancedCreateFields.has(first)) flushSync(() => setAdvancedOpen(true));
     form.setFocus(first);
   };
-  const submit = form.handleSubmit(finishCreate, focusFirstInvalid);
 
   /** Switching the game drops every value that belonged to the old game, so the defaults resolve again. */
   const changeGame = (identifier: string) => {
@@ -592,7 +591,7 @@ export function CreateServerPage() {
           className="create-page"
           noValidate
           aria-busy={create.isPending}
-          onSubmit={(event) => void submit(event)}
+          onSubmit={(event) => void form.handleSubmit(finishCreate, focusFirstInvalid)(event)}
         >
           <p className="sr-only" aria-live="polite">
             {announcement}
