@@ -1,5 +1,5 @@
 {
-  "description": "Test-only vendored latin-subset web fonts served to Playwright through page.route. Production loads fonts from Google Fonts (E-03). Roboto is one variable woff2 that Google Fonts serves for every weight, so the five Roboto files are byte-identical copies kept under the weight names the stylesheet generator uses.",
+  "description": "Pinned Latin-subset font sources for the portal and its visual tests. The five recorded Roboto weights share one variable font file, served once as fonts/Roboto.woff2.",
   "fetchedFrom": "fonts.googleapis.com css2 latin subset (Chrome user agent), woff2 from fonts.gstatic.com",
   "fonts": [
     {

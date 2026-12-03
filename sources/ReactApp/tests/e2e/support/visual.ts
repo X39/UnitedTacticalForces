@@ -1,5 +1,4 @@
-import { expect, type Page, type Request, type Route } from "@playwright/test";
-import { Buffer } from "node:buffer";
+import { expect, type Page, type Request } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
@@ -19,8 +18,6 @@ interface FontManifest {
 
 /** What the font routes of one page served and refused. */
 interface FontRecord {
-  /** Names of the vendored files and URLs of the stylesheet that were fulfilled from disk. */
-  served: string[];
   /** URLs of font requests that were aborted because they are not part of the vendored set. */
   blocked: string[];
   /** Requests that have started and not yet finished or failed. */
@@ -30,17 +27,11 @@ interface FontRecord {
 /** The directory of the vendored test fonts. */
 const fontDirectory = join(import.meta.dirname, "..", "fonts");
 
-/** The fake path on `fonts.gstatic.com` the generated stylesheet points at; the route serves it from disk. */
-const vendoredPath = "/vendored/";
-
 /** Resource types of requests that stay open on purpose and therefore never count as pending. */
 const longLivedResourceTypes = new Set(["eventsource", "websocket"]);
 
 /** The fonts and their records per page, filled by {@link stabilize}. */
 const records = new WeakMap<Page, FontRecord>();
-
-/** File contents of the vendored fonts, read once per worker. */
-const fontBytes = new Map<string, Buffer>();
 
 /** The fixed instant every visual test runs at: 2026-11-20T12:00:00Z. */
 export const fixedNow: Date = new Date("2026-11-20T12:00:00Z");
@@ -63,22 +54,6 @@ function readManifest(): FontManifest {
   return JSON.parse(readFileSync(join(fontDirectory, "MANIFEST.json"), "utf8")) as FontManifest;
 }
 
-/** Builds the stylesheet the Google Fonts API would return, with every face pointing at the vendored path. */
-function vendoredStylesheet(manifest: FontManifest): string {
-  return manifest.fonts
-    .map(
-      (font) =>
-        `@font-face {\n` +
-        `  font-family: "${font.family}";\n` +
-        `  font-style: normal;\n` +
-        `  font-weight: ${font.weight};\n` +
-        `  font-display: swap;\n` +
-        `  src: url(https://fonts.gstatic.com${vendoredPath}${font.file}) format("woff2");\n` +
-        `}\n`,
-    )
-    .join("");
-}
-
 /** Tells whether a request is a web font request: the two Google Fonts hosts or a font file by extension. */
 function isFontRequest(url: URL): boolean {
   return (
@@ -88,23 +63,10 @@ function isFontRequest(url: URL): boolean {
   );
 }
 
-/** Reads one vendored file, caching the bytes. */
-function readFont(file: string): Buffer {
-  let bytes = fontBytes.get(file);
-  if (bytes === undefined) {
-    bytes = readFileSync(join(fontDirectory, file));
-    fontBytes.set(file, bytes);
-  }
-  return bytes;
-}
-
 /**
  * Makes a page render deterministically. Call it once per page, before `page.goto` or `page.setContent`.
  *
- * - Answers the Google Fonts stylesheet with `@font-face` rules for the vendored Roboto and Barlow Condensed files,
- *   serves those files from `tests/e2e/fonts/` and aborts every other font request, recording it for
- *   {@link assertVendoredFonts}. Production keeps loading the real fonts from Google Fonts; the vendored files are
- *   test assets only.
+ * - Uses the same local font files as the portal and blocks unexpected web fonts for {@link assertVendoredFonts}.
  * - Fixes `Date.now()` and `new Date()` at {@link fixedNow}; timers keep running.
  * - Emulates the dark colour scheme and reduced motion.
  * - Selects the culture the app reads from `localStorage` (`UtfCulture`).
@@ -117,9 +79,10 @@ function readFont(file: string): Buffer {
  * @param culture The culture the app should start in.
  */
 export async function stabilize(page: Page, culture: "en" | "de"): Promise<void> {
-  const manifest = readManifest();
-  const stylesheet = vendoredStylesheet(manifest);
-  const record: FontRecord = { served: [], blocked: [], inflight: new Set() };
+  const allowedFonts = new Set(
+    readManifest().fonts.map((font) => (font.family === "Roboto" ? "Roboto.woff2" : font.file)),
+  );
+  const record: FontRecord = { blocked: [], inflight: new Set() };
   records.set(page, record);
 
   page.on("request", (request) => record.inflight.add(request));
@@ -128,31 +91,12 @@ export async function stabilize(page: Page, culture: "en" | "de"): Promise<void>
 
   await page.route(
     (url) => isFontRequest(url),
-    async (route: Route) => {
+    async (route) => {
       const url = new URL(route.request().url());
-      const cors = { "access-control-allow-origin": "*" };
-      if (url.hostname === "fonts.googleapis.com") {
-        record.served.push(url.href);
-        await route.fulfill({
-          status: 200,
-          contentType: "text/css",
-          headers: cors,
-          body: stylesheet,
-        });
+      const file = /^\/(?:next\/)?fonts\/([^/]+)$/.exec(url.pathname)?.[1];
+      if (url.origin === new URL(page.url()).origin && file && allowedFonts.has(file)) {
+        await route.continue();
         return;
-      }
-      if (url.hostname === "fonts.gstatic.com" && url.pathname.startsWith(vendoredPath)) {
-        const file = decodeURIComponent(url.pathname.slice(vendoredPath.length));
-        if (manifest.fonts.some((font) => font.file === file)) {
-          record.served.push(file);
-          await route.fulfill({
-            status: 200,
-            contentType: "font/woff2",
-            headers: cors,
-            body: readFont(file),
-          });
-          return;
-        }
       }
       record.blocked.push(url.href);
       await route.abort();

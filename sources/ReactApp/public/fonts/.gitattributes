@@ -1,0 +1,3 @@
+*.woff2 -text
+# Preserve the upstream license bytes, including their original whitespace.
+OFL-*.txt -text whitespace=-blank-at-eol

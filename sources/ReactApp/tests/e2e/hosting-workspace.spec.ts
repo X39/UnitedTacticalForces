@@ -298,7 +298,7 @@ async function openWorkspace(page: Page, path = "") {
 /**
  * Waits until every web font the page requested has settled and reports whether the label font is active.
  *
- * The page takes its fonts from Google Fonts. The section links are set in Barlow Condensed, which is much narrower
+ * The page serves its own fonts. The section links are set in Barlow Condensed, which is much narrower
  * than the system fallback font, so the number of rows they wrap onto depends on whether that font arrived. Measuring
  * before the font settled is a race; this settles it first.
  *

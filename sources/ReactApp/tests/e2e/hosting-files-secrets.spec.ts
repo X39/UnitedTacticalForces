@@ -1039,8 +1039,7 @@ for (const culture of ["en", "de"] as const) {
       test("keeps the row height and every button in place across staging states", async ({
         page,
       }) => {
-        // Production loads its fonts from Google Fonts. Without the vendored files the label font falls back at an
-        // unpredictable moment, which re-wraps a label by a line fraction and reads as a layout shift.
+        // Settle the portal fonts before measuring. A late font swap can re-wrap labels and read as a layout shift.
         await stabilize(page, culture);
         const api = await mockApi(page, culture, {
           secrets: stagingSecrets,

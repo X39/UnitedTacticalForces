@@ -44,6 +44,23 @@ function sourceFiles(directory: string): string[] {
 }
 
 describe("vendored test fonts", () => {
+  it("serves the pinned fonts and their licenses from the portal origin", () => {
+    const publicFonts = join(projectRoot, "public", "fonts");
+    const stylesheet = readFileSync(join(publicFonts, "portal.css"), "utf8");
+    const index = readFileSync(join(projectRoot, "index.html"), "utf8");
+    expect(index).toContain('href="%BASE_URL%fonts/portal.css"');
+    expect(index).not.toMatch(/fonts\.googleapis\.com|fonts\.gstatic\.com|rel="preconnect"/);
+    expect(stylesheet).not.toMatch(/https?:|@import/);
+    for (const font of readManifest().fonts) {
+      const file = font.family === "Roboto" ? "Roboto.woff2" : font.file;
+      expect(stylesheet).toContain(`url("./${file}")`);
+      expect(sha256(join(publicFonts, file))).toBe(font.sha256);
+    }
+    for (const license of readManifest().licenses) {
+      expect(sha256(join(publicFonts, license.file))).toBe(license.sha256);
+    }
+  });
+
   it("lists every woff2 file in the manifest and no file that is missing", () => {
     const manifest = readManifest();
     const onDisk = readdirSync(fontDirectory)

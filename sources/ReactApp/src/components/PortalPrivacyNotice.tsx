@@ -36,9 +36,6 @@ export function PortalPrivacyNotice() {
           <ActionAnchor variant="ghost" href="https://discord.com/privacy" rel="noreferrer">
             Discord
           </ActionAnchor>
-          <ActionAnchor variant="ghost" href="https://policies.google.com/privacy" rel="noreferrer">
-            {t("React_Analytics_FontPolicy")}
-          </ActionAnchor>
         </div>
       </section>
       <section className="cookie-notice" id="analytics">
