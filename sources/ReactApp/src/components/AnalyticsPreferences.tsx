@@ -5,6 +5,7 @@ import {
   currentPreference,
   declined,
   preferenceKey,
+  previousPreferenceKey,
   productionHost,
   savePreferences,
   startSiteAnalytics,
@@ -61,7 +62,7 @@ function Preferences({ pathname, guest }: Props) {
   }, [pathname, guest, open, preference]);
   useEffect(() => {
     const storage = (e: StorageEvent) => {
-      if (!e.key || e.key === preferenceKey) syncPreferences();
+      if (!e.key || e.key === preferenceKey || e.key === previousPreferenceKey) syncPreferences();
     };
     const restore = (e: PageTransitionEvent) => {
       if (e.persisted) syncPreferences();

@@ -4,6 +4,7 @@ import { heatmapGeometry } from "@/app/heatmapGeometry";
 
 export const productionHost = "unitedtacticalforces.de";
 export const preferenceKey = "utf.analytics.v2";
+export const previousPreferenceKey = "utf.analytics.v1";
 export const lifetime = 180 * 24 * 60 * 60 * 1000;
 
 export interface Choices {
@@ -43,7 +44,18 @@ export function parsePreference(raw: string | null, now = Date.now()): Preferenc
 
 function readStored(): Preference | null {
   try {
-    return parsePreference(localStorage.getItem(preferenceKey));
+    const current = localStorage.getItem(preferenceKey);
+    if (current !== null) return parsePreference(current);
+    // A previous refusal still covers the expanded purposes. Only an explicit
+    // all-off choice carries forward, with the original absolute expiry.
+    const raw = localStorage.getItem(previousPreferenceKey);
+    const previous = parsePreference(raw);
+    if (previous && raw) {
+      const flags = JSON.parse(raw);
+      if (flags.traffic === false && flags.heatmaps === false && flags.replay === false)
+        return previous;
+    }
+    return null;
   } catch {
     return null;
   }
@@ -74,7 +86,7 @@ export function savePreferences(choice: Choices) {
   };
   try {
     localStorage.setItem(preferenceKey, JSON.stringify(preference));
-    localStorage.removeItem("utf.analytics.v1");
+    localStorage.removeItem(previousPreferenceKey);
   } catch {
     /* The choice applies to this page when storage is disabled. */
   }

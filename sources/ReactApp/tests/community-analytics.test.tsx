@@ -7,6 +7,7 @@ import { initializeApiClient } from "@/api/client";
 import { identityService } from "@/api/services";
 import i18n from "@/app/i18n";
 import {
+  currentPreference,
   declined,
   lifetime,
   parsePreference,
@@ -18,7 +19,7 @@ import {
 import { AnalyticsPreferences } from "@/components/AnalyticsPreferences";
 import { referenceFor, referencePath, regions, screenFor } from "@/app/heatmapScreens";
 import { routeManifest } from "@/app/routes";
-import { heatmapGeometry } from "@/app/heatmapGeometry";
+import { heatmapGeometry, referenceGeometry } from "@/app/heatmapGeometry";
 import { HeatmapReference } from "@/pages/HeatmapReference";
 import { UnitHeatmapReference } from "@/pages/UnitHeatmapReference";
 
@@ -238,6 +239,7 @@ it("asks again on a direct signed-in route and permits heatmaps without replay",
     "utf.analytics.v1",
     JSON.stringify({ traffic: true, heatmaps: true, replay: true, expires: Date.now() + lifetime }),
   );
+  syncPreferences();
   const route = "/command/content/pages/private-title/edit";
   history.replaceState({}, "", route + "?search=secret#note");
   const user = userEvent.setup();
@@ -296,4 +298,75 @@ it("maps private inputs by position only, with distinct scroll depths and no pri
   expect(maps.scroll(container.querySelector("input")!)).toBeNull();
   expect(regions(true, false).main[0]).toBeGreaterThan(0);
   expect(regions(true, true).main[0]).toBe(0);
+});
+
+it("matches native iframe buckets and keeps actual vertical depth independent of the schematic height", () => {
+  for (const [width, bucket] of [
+    [320, 320],
+    [390, 375],
+    [1180, 1024],
+    [1181, 1440],
+    [1232, 1440],
+    [1920, 1920],
+  ]) {
+    expect(referenceGeometry(width!)).toEqual({
+      viewportW: bucket,
+      pageW: bucket,
+      viewportH: 800,
+      pageH: 800,
+    });
+  }
+  vi.stubGlobal("innerWidth", 1181);
+  vi.stubGlobal("innerHeight", 400);
+  const height = vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(1600);
+  const { container } = render(
+    <div data-utf-heatmap-region="navigation">
+      <div style={{ overflowX: "auto" }} />
+    </div>,
+  );
+  const nav = container.firstElementChild!;
+  vi.spyOn(nav, "getBoundingClientRect").mockReturnValue({
+    top: 0,
+    left: 0,
+    width: 200,
+    height: 400,
+  } as DOMRect);
+  const horizontal = nav.firstElementChild!;
+  Object.defineProperties(horizontal, {
+    clientWidth: { value: 40 },
+    scrollWidth: { value: 500 },
+    clientHeight: { value: 80 },
+    scrollHeight: { value: 80 },
+  });
+  const map = heatmapGeometry(
+    { page: "/command", command: true, layout: "overview" },
+    "/__heatmap/legacy/command",
+  );
+  expect(map.clicks(nav, 100, 200)[0]).toMatchObject({
+    url: "/__heatmap/legacy/command",
+    pageX: 158,
+    pageY: 400,
+  });
+  expect(map.scroll(document)).toMatchObject({ scrollPct: 25, viewportH: 800 });
+  expect(map.scroll(horizontal)).toBeNull();
+  height.mockRestore();
+});
+
+it("honors only a still-valid complete refusal from the old scope and preserves its expiry", () => {
+  const expires = Date.now() + 10000;
+  for (const [flags, carry] of [
+    [declined, true],
+    [{ traffic: true, heatmaps: false, replay: false }, false],
+    [{ traffic: false, heatmaps: true, replay: false }, false],
+  ] as const) {
+    localStorage.setItem("utf.analytics.v1", JSON.stringify({ ...flags, expires }));
+    syncPreferences();
+    expect(currentPreference()).toEqual(carry ? { ...declined, expires } : null);
+  }
+  localStorage.setItem(
+    "utf.analytics.v1",
+    JSON.stringify({ ...declined, expires: Date.now() - 1 }),
+  );
+  syncPreferences();
+  expect(currentPreference()).toBeNull();
 });
