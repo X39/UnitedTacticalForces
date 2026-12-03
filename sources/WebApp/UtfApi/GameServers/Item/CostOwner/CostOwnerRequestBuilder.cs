@@ -8,6 +8,7 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Threading;
 using System;
+using X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.CostOwner.Options;
 using X39.UnitedTacticalForces.WebApp.UtfApi.Models;
 namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.CostOwner
 {
@@ -17,6 +18,11 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.CostOwner
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class CostOwnerRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The optionsPath property</summary>
+        public global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.CostOwner.Options.OptionsRequestBuilder OptionsPath
+        {
+            get => new global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.CostOwner.Options.OptionsRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.CostOwner.CostOwnerRequestBuilder"/> and sets the default values.
         /// </summary>

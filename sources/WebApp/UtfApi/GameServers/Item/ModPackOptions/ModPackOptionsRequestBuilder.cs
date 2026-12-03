@@ -8,6 +8,7 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Threading;
 using System;
+using X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.ModPackOptions.Item;
 using X39.UnitedTacticalForces.WebApp.UtfApi.Models;
 namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.ModPackOptions
 {
@@ -17,6 +18,31 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.ModPackOptions
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ModPackOptionsRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>Gets an item from the X39.UnitedTacticalForces.WebApp.UtfApi.gameServers.item.modPackOptions.item collection</summary>
+        /// <param name="position">The mod pack definition to inspect.</param>
+        /// <returns>A <see cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.ModPackOptions.Item.WithModPackDefinitionItemRequestBuilder"/></returns>
+        public global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.ModPackOptions.Item.WithModPackDefinitionItemRequestBuilder this[long position]
+        {
+            get
+            {
+                var urlTplParams = new Dictionary<string, object>(PathParameters);
+                urlTplParams.Add("modPackDefinitionId", position);
+                return new global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.ModPackOptions.Item.WithModPackDefinitionItemRequestBuilder(urlTplParams, RequestAdapter);
+            }
+        }
+        /// <summary>Gets an item from the X39.UnitedTacticalForces.WebApp.UtfApi.gameServers.item.modPackOptions.item collection</summary>
+        /// <param name="position">The mod pack definition to inspect.</param>
+        /// <returns>A <see cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.ModPackOptions.Item.WithModPackDefinitionItemRequestBuilder"/></returns>
+        [Obsolete("This indexer is deprecated and will be removed in the next major version. Use the one with the typed parameter instead.")]
+        public global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.ModPackOptions.Item.WithModPackDefinitionItemRequestBuilder this[string position]
+        {
+            get
+            {
+                var urlTplParams = new Dictionary<string, object>(PathParameters);
+                if (!string.IsNullOrWhiteSpace(position)) urlTplParams.Add("modPackDefinitionId", position);
+                return new global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.ModPackOptions.Item.WithModPackDefinitionItemRequestBuilder(urlTplParams, RequestAdapter);
+            }
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.ModPackOptions.ModPackOptionsRequestBuilder"/> and sets the default values.
         /// </summary>

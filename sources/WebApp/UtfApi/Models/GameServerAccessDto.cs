@@ -23,6 +23,14 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
 #else
         public List<string> AllowedPermissions { get; set; }
 #endif
+        /// <summary>The subset of string[] GameServerAccessDto.AllowedPermissions the calling member may grant or revoke on this server, inthe order of string[] GameServerAccessDto.AllowedPermissions. Administrators and holders of full control may assign everypermission; every other member may assign only the permissions they hold themselves.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<string>? AssignablePermissions { get; set; }
+#nullable restore
+#else
+        public List<string> AssignablePermissions { get; set; }
+#endif
         /// <summary>Roles holding direct grants for this server.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -65,6 +73,7 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "allowedPermissions", n => { AllowedPermissions = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
+                { "assignablePermissions", n => { AssignablePermissions = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "roles", n => { Roles = n.GetCollectionOfObjectValues<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerRoleAccessGrantDto>(global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerRoleAccessGrantDto.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "users", n => { Users = n.GetCollectionOfObjectValues<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerUserAccessGrantDto>(global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerUserAccessGrantDto.CreateFromDiscriminatorValue)?.AsList(); } },
             };
@@ -77,6 +86,7 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfPrimitiveValues<string>("allowedPermissions", AllowedPermissions);
+            writer.WriteCollectionOfPrimitiveValues<string>("assignablePermissions", AssignablePermissions);
             writer.WriteCollectionOfObjectValues<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerRoleAccessGrantDto>("roles", Roles);
             writer.WriteCollectionOfObjectValues<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerUserAccessGrantDto>("users", Users);
             writer.WriteAdditionalData(AdditionalData);

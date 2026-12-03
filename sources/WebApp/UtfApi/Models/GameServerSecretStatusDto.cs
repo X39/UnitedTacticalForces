@@ -7,14 +7,17 @@ using System.IO;
 using System;
 namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
 {
+    /// <summary>
+    /// The configuration state of one credential slot of a game server. It never contains the value.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class GameServerSecretStatusDto : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
+        /// <summary>Whether a member may supply a deliberate value for this credential.</summary>
+        public bool? AcceptsChosenValue { get; set; }
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The displayName property</summary>
+        /// <summary>The human-readable name of the secret.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? DisplayName { get; set; }
@@ -22,13 +25,13 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
 #else
         public string DisplayName { get; set; }
 #endif
-        /// <summary>The externalProvider property</summary>
+        /// <summary>Whether an external provider issues the value.</summary>
         public bool? ExternalProvider { get; set; }
-        /// <summary>The generated property</summary>
+        /// <summary>Whether the platform generates the value.</summary>
         public bool? Generated { get; set; }
-        /// <summary>The isConfigured property</summary>
+        /// <summary>Whether the secret has a current value.</summary>
         public bool? IsConfigured { get; set; }
-        /// <summary>The key property</summary>
+        /// <summary>The stable key of the secret within the game.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Key { get; set; }
@@ -38,13 +41,15 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
 #endif
         /// <summary>The origin property</summary>
         public global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.EGameServerSecretOrigin? Origin { get; set; }
-        /// <summary>The requiredForStart property</summary>
+        /// <summary>Whether the server cannot start while the secret has no current value.</summary>
         public bool? RequiredForStart { get; set; }
-        /// <summary>The revealable property</summary>
+        /// <summary>Whether an authorized member may reveal the current value.</summary>
         public bool? Revealable { get; set; }
         /// <summary>The timeStampCreated property</summary>
         public DateTimeOffset? TimeStampCreated { get; set; }
-        /// <summary>The version property</summary>
+        /// <summary>Describes which characters a game can use in the value of a credential. The API rejects values that violate thedeclared format.</summary>
+        public global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.EGameSecretValueFormat? ValueFormat { get; set; }
+        /// <summary>The version number of the current value, if configured.</summary>
         public int? Version { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretStatusDto"/> and sets the default values.
@@ -71,6 +76,7 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "acceptsChosenValue", n => { AcceptsChosenValue = n.GetBoolValue(); } },
                 { "displayName", n => { DisplayName = n.GetStringValue(); } },
                 { "externalProvider", n => { ExternalProvider = n.GetBoolValue(); } },
                 { "generated", n => { Generated = n.GetBoolValue(); } },
@@ -80,6 +86,7 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
                 { "requiredForStart", n => { RequiredForStart = n.GetBoolValue(); } },
                 { "revealable", n => { Revealable = n.GetBoolValue(); } },
                 { "timeStampCreated", n => { TimeStampCreated = n.GetDateTimeOffsetValue(); } },
+                { "valueFormat", n => { ValueFormat = n.GetEnumValue<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.EGameSecretValueFormat>(); } },
                 { "version", n => { Version = n.GetIntValue(); } },
             };
         }
@@ -90,6 +97,7 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteBoolValue("acceptsChosenValue", AcceptsChosenValue);
             writer.WriteStringValue("displayName", DisplayName);
             writer.WriteBoolValue("externalProvider", ExternalProvider);
             writer.WriteBoolValue("generated", Generated);
@@ -99,6 +107,7 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
             writer.WriteBoolValue("requiredForStart", RequiredForStart);
             writer.WriteBoolValue("revealable", Revealable);
             writer.WriteDateTimeOffsetValue("timeStampCreated", TimeStampCreated);
+            writer.WriteEnumValue<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.EGameSecretValueFormat>("valueFormat", ValueFormat);
             writer.WriteIntValue("version", Version);
             writer.WriteAdditionalData(AdditionalData);
         }

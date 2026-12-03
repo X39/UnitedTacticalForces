@@ -23,14 +23,48 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
 #endif
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
+        /// <summary>The automation of one game server: the saved settings, the limits the control plane enforces, what the gamesupports, the live status and the start consent.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ServerAutomationDto? Automation { get; set; }
+#nullable restore
+#else
+        public global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ServerAutomationDto Automation { get; set; }
+#endif
+        /// <summary>Whether the viewer may list, grant and revoke access to this server; the exact rule of the manage-access requirement.`true` for a global or hosting administrator, a server-wide holder and a holder of the manage-access permission for this server.</summary>
+        public bool? CanManageAccess { get; set; }
+        /// <summary>Whether the viewer may change the automation settings: server modify permission plus the right to use the current cost owner.`true` or `false` in the server detail, `null` where the flag is not computed (fleet list and notifications).</summary>
+        public bool? CanManageAutomation { get; set; }
+        /// <summary>Whether the viewer may change the current cost owner&apos;s cost alert settings; null when the viewer may not see that owner.`true` or `false` for viewers who may see the owner, otherwise `null`.</summary>
+        public bool? CanManageCostAlerts { get; set; }
         /// <summary>The canManageSecrets property</summary>
         public bool? CanManageSecrets { get; set; }
         /// <summary>The canModify property</summary>
         public bool? CanModify { get; set; }
         /// <summary>The canRevealSecrets property</summary>
         public bool? CanRevealSecrets { get; set; }
+        /// <summary>Kinds of applied change that still wait for the next start, in the order mod pack, configuration, credentials.The pending areas, or an empty list when nothing waits for a start.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.EGameServerChangeArea?>? ChangesPendingStartAreas { get; set; }
+#nullable restore
+#else
+        public List<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.EGameServerChangeArea?> ChangesPendingStartAreas { get; set; }
+#endif
+        /// <summary>Ascending cost alert amounts of the server&apos;s current cost owner when the viewer may see that owner; otherwise null.The alert amounts, an empty list when the owner has none, or `null` when the owner is hidden from the viewer.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public List<double?>? CostAlertThresholds { get; set; }
+#nullable restore
+#else
+        public List<double?> CostAlertThresholds { get; set; }
+#endif
+        /// <summary>The costOwnerAssignedAt property</summary>
+        public DateTimeOffset? CostOwnerAssignedAt { get; set; }
         /// <summary>The costOwnerId property</summary>
         public Guid? CostOwnerId { get; set; }
+        /// <summary>Whether the current cost owner rejects new cost-generating assignments, when the viewer may see the cost owner; otherwise null.The frozen flag of the current owner, or `null` when the owner is hidden from the viewer.</summary>
+        public bool? CostOwnerIsFrozen { get; set; }
         /// <summary>The costOwnerName property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -39,6 +73,8 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
 #else
         public string CostOwnerName { get; set; }
 #endif
+        /// <summary>Identifier of the user behind the cost owner when the owner is a user and the viewer may see the cost owner; otherwise null.The paying user&apos;s identifier, or `null` for non-user owners and owners hidden from the viewer.</summary>
+        public Guid? CostOwnerUserId { get; set; }
         /// <summary>The createdById property</summary>
         public Guid? CreatedById { get; set; }
         /// <summary>Current deployment allocation, worker, and possible-cost facts.</summary>
@@ -63,6 +99,8 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
 #else
         public string GameIdentifier { get; set; }
 #endif
+        /// <summary>Whether at least one applied change still waits for the next start.`true` when IReadOnlyList&amp;lt;EGameServerChangeArea&amp;gt; GameServerDto.ChangesPendingStartAreas is not empty.</summary>
+        public bool? HasChangesPendingStart { get; set; }
         /// <summary>The isArchived property</summary>
         public bool? IsArchived { get; set; }
         /// <summary>The isLaunchDisabled property</summary>
@@ -183,17 +221,27 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "actions", n => { Actions = n.GetCollectionOfObjectValues<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerActionDto>(global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerActionDto.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "automation", n => { Automation = n.GetObjectValue<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ServerAutomationDto>(global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ServerAutomationDto.CreateFromDiscriminatorValue); } },
+                { "canManageAccess", n => { CanManageAccess = n.GetBoolValue(); } },
+                { "canManageAutomation", n => { CanManageAutomation = n.GetBoolValue(); } },
+                { "canManageCostAlerts", n => { CanManageCostAlerts = n.GetBoolValue(); } },
                 { "canManageSecrets", n => { CanManageSecrets = n.GetBoolValue(); } },
                 { "canModify", n => { CanModify = n.GetBoolValue(); } },
                 { "canRevealSecrets", n => { CanRevealSecrets = n.GetBoolValue(); } },
+                { "changesPendingStartAreas", n => { ChangesPendingStartAreas = n.GetCollectionOfEnumValues<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.EGameServerChangeArea>()?.AsList(); } },
+                { "costAlertThresholds", n => { CostAlertThresholds = n.GetCollectionOfPrimitiveValues<double?>()?.AsList(); } },
+                { "costOwnerAssignedAt", n => { CostOwnerAssignedAt = n.GetDateTimeOffsetValue(); } },
                 { "costOwnerId", n => { CostOwnerId = n.GetGuidValue(); } },
+                { "costOwnerIsFrozen", n => { CostOwnerIsFrozen = n.GetBoolValue(); } },
                 { "costOwnerName", n => { CostOwnerName = n.GetStringValue(); } },
+                { "costOwnerUserId", n => { CostOwnerUserId = n.GetGuidValue(); } },
                 { "createdById", n => { CreatedById = n.GetGuidValue(); } },
                 { "deployment", n => { Deployment = n.GetObjectValue<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerDeploymentDto>(global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerDeploymentDto.CreateFromDiscriminatorValue); } },
                 { "estimatedHourlyCostEur", n => { EstimatedHourlyCostEur = n.GetDoubleValue(); } },
                 { "estimatedMonthlyCostEur", n => { EstimatedMonthlyCostEur = n.GetDoubleValue(); } },
                 { "externalStorageSizeGiB", n => { ExternalStorageSizeGiB = n.GetLongValue(); } },
                 { "gameIdentifier", n => { GameIdentifier = n.GetStringValue(); } },
+                { "hasChangesPendingStart", n => { HasChangesPendingStart = n.GetBoolValue(); } },
                 { "isArchived", n => { IsArchived = n.GetBoolValue(); } },
                 { "isLaunchDisabled", n => { IsLaunchDisabled = n.GetBoolValue(); } },
                 { "pendingJobCount", n => { PendingJobCount = n.GetIntValue(); } },
@@ -227,17 +275,27 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfObjectValues<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerActionDto>("actions", Actions);
+            writer.WriteObjectValue<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ServerAutomationDto>("automation", Automation);
+            writer.WriteBoolValue("canManageAccess", CanManageAccess);
+            writer.WriteBoolValue("canManageAutomation", CanManageAutomation);
+            writer.WriteBoolValue("canManageCostAlerts", CanManageCostAlerts);
             writer.WriteBoolValue("canManageSecrets", CanManageSecrets);
             writer.WriteBoolValue("canModify", CanModify);
             writer.WriteBoolValue("canRevealSecrets", CanRevealSecrets);
+            writer.WriteCollectionOfEnumValues<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.EGameServerChangeArea>("changesPendingStartAreas", ChangesPendingStartAreas);
+            writer.WriteCollectionOfPrimitiveValues<double?>("costAlertThresholds", CostAlertThresholds);
+            writer.WriteDateTimeOffsetValue("costOwnerAssignedAt", CostOwnerAssignedAt);
             writer.WriteGuidValue("costOwnerId", CostOwnerId);
+            writer.WriteBoolValue("costOwnerIsFrozen", CostOwnerIsFrozen);
             writer.WriteStringValue("costOwnerName", CostOwnerName);
+            writer.WriteGuidValue("costOwnerUserId", CostOwnerUserId);
             writer.WriteGuidValue("createdById", CreatedById);
             writer.WriteObjectValue<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerDeploymentDto>("deployment", Deployment);
             writer.WriteDoubleValue("estimatedHourlyCostEur", EstimatedHourlyCostEur);
             writer.WriteDoubleValue("estimatedMonthlyCostEur", EstimatedMonthlyCostEur);
             writer.WriteLongValue("externalStorageSizeGiB", ExternalStorageSizeGiB);
             writer.WriteStringValue("gameIdentifier", GameIdentifier);
+            writer.WriteBoolValue("hasChangesPendingStart", HasChangesPendingStart);
             writer.WriteBoolValue("isArchived", IsArchived);
             writer.WriteBoolValue("isLaunchDisabled", IsLaunchDisabled);
             writer.WriteIntValue("pendingJobCount", PendingJobCount);

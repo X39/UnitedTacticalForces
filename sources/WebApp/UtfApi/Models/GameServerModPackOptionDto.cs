@@ -8,22 +8,32 @@ using System;
 namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
 {
     /// <summary>
-    /// Active provider-neutral game-content definition available to a durable server.
+    /// Provider-neutral game-content definition offered to a durable server, with its availability for selection.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class GameServerModPackOptionDto : IAdditionalDataHolder, IParsable
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The primaryKey property</summary>
+        /// <summary>Gets a value indicating whether the pack can be selected. A server&apos;s saved pack stays listed after it becameunavailable so that the chooser can show and explain it.</summary>
+        public bool? IsAvailable { get; set; }
+        /// <summary>Gets the primary key of the mod pack definition.</summary>
         public long? PrimaryKey { get; set; }
-        /// <summary>The title property</summary>
+        /// <summary>Gets the display title of the mod pack.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Title { get; set; }
 #nullable restore
 #else
         public string Title { get; set; }
+#endif
+        /// <summary>Gets a safe English reason why the pack is unavailable, or `null` when it is available.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? UnavailableReason { get; set; }
+#nullable restore
+#else
+        public string UnavailableReason { get; set; }
 #endif
         /// <summary>
         /// Instantiates a new <see cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerModPackOptionDto"/> and sets the default values.
@@ -50,8 +60,10 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "isAvailable", n => { IsAvailable = n.GetBoolValue(); } },
                 { "primaryKey", n => { PrimaryKey = n.GetLongValue(); } },
                 { "title", n => { Title = n.GetStringValue(); } },
+                { "unavailableReason", n => { UnavailableReason = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -61,8 +73,10 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteBoolValue("isAvailable", IsAvailable);
             writer.WriteLongValue("primaryKey", PrimaryKey);
             writer.WriteStringValue("title", Title);
+            writer.WriteStringValue("unavailableReason", UnavailableReason);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

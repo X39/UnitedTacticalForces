@@ -23,6 +23,8 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
 #else
         public string Description { get; set; }
 #endif
+        /// <summary>Number of active members of the role, counting only members that are verified and neither deleted norbanned, which is the number of people the grants of the role reach.</summary>
+        public int? MemberCount { get; set; }
         /// <summary>Exact direct permissions assigned for the server.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -67,6 +69,7 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "description", n => { Description = n.GetStringValue(); } },
+                { "memberCount", n => { MemberCount = n.GetIntValue(); } },
                 { "permissions", n => { Permissions = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "roleId", n => { RoleId = n.GetLongValue(); } },
                 { "title", n => { Title = n.GetStringValue(); } },
@@ -80,6 +83,7 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("description", Description);
+            writer.WriteIntValue("memberCount", MemberCount);
             writer.WriteCollectionOfPrimitiveValues<string>("permissions", Permissions);
             writer.WriteLongValue("roleId", RoleId);
             writer.WriteStringValue("title", Title);

@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "A1C29D8EC95A56C3869EE4C39FFB2A0DF8271D9D6AE3FDAC7420D8902FEF2D66EE0DA1C67925C4B6278E779090BC3E1DFB588BF4DCEC746E3880550B780829DF",
+  "descriptionHash": "81D86A605F0D4DAFB340CAA054E66D4B776B7C06B128A23716C7869064D22DCCEF6B66830B203E3616664A00A474D5C236C92D78EDC5A4DAF98351D382198C53",
   "descriptionLocation": "../obj/kiota-openapi.json",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.32.2",
+  "kiotaVersion": "1.39.0",
   "clientClassName": "ApiClient",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "X39.UnitedTacticalForces.WebApp.UtfApi",
@@ -30,5 +30,6 @@
   ],
   "includePatterns": [],
   "excludePatterns": [],
-  "disabledValidationRules": []
+  "disabledValidationRules": [],
+  "allowedExternalOrigins": []
 }

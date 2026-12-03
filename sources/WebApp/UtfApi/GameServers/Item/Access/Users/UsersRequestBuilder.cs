@@ -7,6 +7,7 @@ using System.IO;
 using System.Threading.Tasks;
 using System;
 using X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Access.Users.Grant;
+using X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Access.Users.Options;
 using X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Access.Users.Revoke;
 namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Access.Users
 {
@@ -20,6 +21,11 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Access.Users
         public global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Access.Users.Grant.GrantRequestBuilder Grant
         {
             get => new global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Access.Users.Grant.GrantRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The optionsPath property</summary>
+        public global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Access.Users.Options.OptionsRequestBuilder OptionsPath
+        {
+            get => new global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Access.Users.Options.OptionsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The revoke property</summary>
         public global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Access.Users.Revoke.RevokeRequestBuilder Revoke

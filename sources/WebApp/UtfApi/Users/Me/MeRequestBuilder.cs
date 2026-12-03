@@ -10,6 +10,7 @@ using System.Threading;
 using System;
 using X39.UnitedTacticalForces.WebApp.UtfApi.Models;
 using X39.UnitedTacticalForces.WebApp.UtfApi.Users.Me.Delete;
+using X39.UnitedTacticalForces.WebApp.UtfApi.Users.Me.Locale;
 using X39.UnitedTacticalForces.WebApp.UtfApi.Users.Me.Settings;
 using X39.UnitedTacticalForces.WebApp.UtfApi.Users.Me.Update;
 namespace X39.UnitedTacticalForces.WebApp.UtfApi.Users.Me
@@ -24,6 +25,11 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Users.Me
         public global::X39.UnitedTacticalForces.WebApp.UtfApi.Users.Me.Delete.DeleteRequestBuilder DeletePath
         {
             get => new global::X39.UnitedTacticalForces.WebApp.UtfApi.Users.Me.Delete.DeleteRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The locale property</summary>
+        public global::X39.UnitedTacticalForces.WebApp.UtfApi.Users.Me.Locale.LocaleRequestBuilder Locale
+        {
+            get => new global::X39.UnitedTacticalForces.WebApp.UtfApi.Users.Me.Locale.LocaleRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The settings property</summary>
         public global::X39.UnitedTacticalForces.WebApp.UtfApi.Users.Me.Settings.SettingsRequestBuilder Settings

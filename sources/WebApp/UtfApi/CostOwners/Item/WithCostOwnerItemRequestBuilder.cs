@@ -8,6 +8,7 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Threading;
 using System;
+using X39.UnitedTacticalForces.WebApp.UtfApi.CostOwners.Item.AlertSettings;
 using X39.UnitedTacticalForces.WebApp.UtfApi.CostOwners.Item.Allowance;
 using X39.UnitedTacticalForces.WebApp.UtfApi.CostOwners.Item.CorrectableDeployments;
 using X39.UnitedTacticalForces.WebApp.UtfApi.CostOwners.Item.Deployments;
@@ -25,6 +26,11 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.CostOwners.Item
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class WithCostOwnerItemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The alertSettings property</summary>
+        public global::X39.UnitedTacticalForces.WebApp.UtfApi.CostOwners.Item.AlertSettings.AlertSettingsRequestBuilder AlertSettings
+        {
+            get => new global::X39.UnitedTacticalForces.WebApp.UtfApi.CostOwners.Item.AlertSettings.AlertSettingsRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The allowance property</summary>
         public global::X39.UnitedTacticalForces.WebApp.UtfApi.CostOwners.Item.Allowance.AllowanceRequestBuilder Allowance
         {

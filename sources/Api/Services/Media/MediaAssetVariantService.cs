@@ -58,7 +58,7 @@ public sealed class MediaAssetVariantService : IMediaAssetVariantService
                     if (target.Format == MagickFormat.Jpeg)
                     {
                         image.BackgroundColor = MagickColors.White;
-                        image.Alpha(AlphaOption.Remove);
+                        image.Alpha(AlphaAction.Remove);
                     }
 
                     await image.WriteAsync(temporaryPath, target.Format, cancellationToken).ConfigureAwait(false);

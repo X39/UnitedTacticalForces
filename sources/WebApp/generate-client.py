@@ -1,4 +1,4 @@
-"""Regenerate Kiota using nullable schemas compatible with the pinned Kiota 1.32.2 release."""
+"""Regenerate the C# client with Kiota 1.39.0 and normalized nullable schemas."""
 
 import json
 from pathlib import Path

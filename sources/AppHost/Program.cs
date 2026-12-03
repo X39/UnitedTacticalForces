@@ -1,3 +1,4 @@
+using Aspire.Hosting.Dotnet;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 
@@ -6,7 +7,7 @@ var builder = DistributedApplication.CreateBuilder(args);
 var db = builder.AddPostgres("pg-database")
     .WithDataVolume()
     .AddDatabase("database");
-var api = builder.AddProject<Projects.Api>("api")
+var api = builder.AddDotnetProject("api", "../Api/Api.csproj")
     .WithReference(db)
     .WaitFor(db);
 if (builder.Configuration.GetValue<bool>("Uat:Enabled"))
@@ -31,7 +32,7 @@ if (builder.Configuration.GetValue<bool>("Uat:Enabled"))
         .WithEnvironment("Steam__Password", "uat-emulated-placeholder");
 
     // Mailpit is the UAT inbox for cost alert emails (http://localhost:8025) and is never part of a deployment.
-    var mailpit = builder.AddContainer("mailpit", "axllent/mailpit", "v1.34.0")
+    var mailpit = builder.AddContainer("mailpit", "axllent/mailpit", "v1.34.1")
         .WithHttpEndpoint(port: 8025, targetPort: 8025, name: "ui")
         .WithEndpoint(port: 1025, targetPort: 1025, scheme: "tcp", name: "smtp");
     var smtp = mailpit.GetEndpoint("smtp");
@@ -42,7 +43,7 @@ if (builder.Configuration.GetValue<bool>("Uat:Enabled"))
         .WithEnvironment("Email__Smtp__FromAddress", "cost-alerts@utf.test")
         .WaitFor(mailpit);
 }
-var app = builder.AddProject<Projects.WebApp>("app")
+var app = builder.AddDotnetProject("app", "../WebApp/WebApp.csproj")
     .WaitFor(api);
 if (builder.Configuration.GetValue<bool>("Uat:Enabled"))
 {
@@ -84,7 +85,7 @@ builder.Build()
 
 static void AddDevelopmentCloudWorker(
     IDistributedApplicationBuilder builder,
-    IResourceBuilder<ProjectResource> api)
+    IResourceBuilder<DotnetProjectResource> api)
 {
     const string sectionName = "Hosting:DevelopmentWorker";
     var section = builder.Configuration.GetSection(sectionName);

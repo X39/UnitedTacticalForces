@@ -8,6 +8,7 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Threading;
 using System;
+using X39.UnitedTacticalForces.WebApp.UtfApi.Models;
 namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Secrets.Item.Rotate
 {
     /// <summary>
@@ -32,21 +33,38 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Secrets.Item.R
         public RotateRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/game-servers/{gameServerId}/secrets/{key}/rotate", rawUrl)
         {
         }
-        /// <returns>A <see cref="Stream"/></returns>
+        /// <summary>
+        /// Replaces a platform-generated secret with a freshly generated value and returns that value once to theacting member. The reveal permission is not required because only the value this call generated is returned.
+        /// </summary>
+        /// <returns>A <see cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretValueDto"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ValidationProblemDetails">When receiving a 400 status code</exception>
+        /// <exception cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ProblemDetails">When receiving a 403 status code</exception>
+        /// <exception cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ProblemDetails">When receiving a 404 status code</exception>
+        /// <exception cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ProblemDetails">When receiving a 409 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<Stream?> PostAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretValueDto?> PostAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<Stream> PostAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretValueDto> PostAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToPostRequestInformation(requestConfiguration);
-            return await RequestAdapter.SendPrimitiveAsync<Stream>(requestInfo, default, cancellationToken).ConfigureAwait(false);
+            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
+            {
+                { "400", global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ValidationProblemDetails.CreateFromDiscriminatorValue },
+                { "403", global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "404", global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "409", global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ProblemDetails.CreateFromDiscriminatorValue },
+            };
+            return await RequestAdapter.SendAsync<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretValueDto>(requestInfo, global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretValueDto.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
+        /// <summary>
+        /// Replaces a platform-generated secret with a freshly generated value and returns that value once to theacting member. The reveal permission is not required because only the value this call generated is returned.
+        /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -60,6 +78,7 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Secrets.Item.R
 #endif
             var requestInfo = new RequestInformation(Method.POST, UrlTemplate, PathParameters);
             requestInfo.Configure(requestConfiguration);
+            requestInfo.Headers.TryAdd("Accept", "application/json, text/plain;q=0.9");
             return requestInfo;
         }
         /// <summary>

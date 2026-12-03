@@ -83,52 +83,76 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.CostOwners.LedgerEntries
         /// Lists the installation-wide append-only hosting-finance protocol.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class LedgerEntriesRequestBuilderGetQueryParameters
+        public partial class LedgerEntriesRequestBuilderGetQueryParameters 
         {
+            #pragma warning disable CS1591
             [QueryParameter("costOwnerId")]
             public Guid? CostOwnerId { get; set; }
+            #pragma warning restore CS1591
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
+            #pragma warning disable CS1591
             [QueryParameter("from")]
             public string? From { get; set; }
+            #pragma warning restore CS1591
 #nullable restore
 #else
+            #pragma warning disable CS1591
             [QueryParameter("from")]
             public string From { get; set; }
+            #pragma warning restore CS1591
 #endif
             [Obsolete("This property is deprecated, use KindAsEHostingLedgerEntryKind instead")]
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
+            #pragma warning disable CS1591
             [QueryParameter("kind")]
             public string? Kind { get; set; }
+            #pragma warning restore CS1591
 #nullable restore
 #else
+            #pragma warning disable CS1591
             [QueryParameter("kind")]
             public string Kind { get; set; }
+            #pragma warning restore CS1591
 #endif
+            #pragma warning disable CS1591
             [QueryParameter("kind")]
             public global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.EHostingLedgerEntryKind? KindAsEHostingLedgerEntryKind { get; set; }
+            #pragma warning restore CS1591
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
+            #pragma warning disable CS1591
             [QueryParameter("search")]
             public string? Search { get; set; }
+            #pragma warning restore CS1591
 #nullable restore
 #else
+            #pragma warning disable CS1591
             [QueryParameter("search")]
             public string Search { get; set; }
+            #pragma warning restore CS1591
 #endif
+            #pragma warning disable CS1591
             [QueryParameter("skip")]
             public int? Skip { get; set; }
+            #pragma warning restore CS1591
+            #pragma warning disable CS1591
             [QueryParameter("take")]
             public int? Take { get; set; }
+            #pragma warning restore CS1591
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
+            #pragma warning disable CS1591
             [QueryParameter("to")]
             public string? To { get; set; }
+            #pragma warning restore CS1591
 #nullable restore
 #else
+            #pragma warning disable CS1591
             [QueryParameter("to")]
             public string To { get; set; }
+            #pragma warning restore CS1591
 #endif
         }
         /// <summary>

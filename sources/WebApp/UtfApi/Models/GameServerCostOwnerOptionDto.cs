@@ -8,7 +8,7 @@ using System;
 namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
 {
     /// <summary>
-    /// A billing owner the current caller may assign while creating a game server.
+    /// A billing owner the current caller may assign while creating a game server or transfer an existing server to.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class GameServerCostOwnerOptionDto : IAdditionalDataHolder, IParsable
@@ -29,6 +29,8 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
         public bool? IsCurrentUser { get; set; }
         /// <summary>Whether this owner currently rejects new cost-generating assignments.</summary>
         public bool? IsFrozen { get; set; }
+        /// <summary>The kind property</summary>
+        public global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ECostOwnerKind? Kind { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerCostOwnerOptionDto"/> and sets the default values.
         /// </summary>
@@ -58,6 +60,7 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
                 { "displayName", n => { DisplayName = n.GetStringValue(); } },
                 { "isCurrentUser", n => { IsCurrentUser = n.GetBoolValue(); } },
                 { "isFrozen", n => { IsFrozen = n.GetBoolValue(); } },
+                { "kind", n => { Kind = n.GetEnumValue<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ECostOwnerKind>(); } },
             };
         }
         /// <summary>
@@ -71,6 +74,7 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
             writer.WriteStringValue("displayName", DisplayName);
             writer.WriteBoolValue("isCurrentUser", IsCurrentUser);
             writer.WriteBoolValue("isFrozen", IsFrozen);
+            writer.WriteEnumValue<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ECostOwnerKind>("kind", Kind);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

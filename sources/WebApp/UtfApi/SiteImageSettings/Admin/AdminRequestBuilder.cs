@@ -101,12 +101,16 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.SiteImageSettings.Admin
         {
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
+            #pragma warning disable CS1591
             [QueryParameter("group")]
             public string? Group { get; set; }
+            #pragma warning restore CS1591
 #nullable restore
 #else
+            #pragma warning disable CS1591
             [QueryParameter("group")]
             public string Group { get; set; }
+            #pragma warning restore CS1591
 #endif
         }
         /// <summary>

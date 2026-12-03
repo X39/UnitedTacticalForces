@@ -33,6 +33,9 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Secrets.Item.R
         public RevealRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/game-servers/{gameServerId}/secrets/{key}/reveal", rawUrl)
         {
         }
+        /// <summary>
+        /// Reveals the current value of a revealable secret and records an audit entry. Reveal stays available onarchived servers because it is read-only.
+        /// </summary>
         /// <returns>A <see cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretValueDto"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -48,6 +51,9 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Secrets.Item.R
             var requestInfo = ToPostRequestInformation(requestConfiguration);
             return await RequestAdapter.SendAsync<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretValueDto>(requestInfo, global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretValueDto.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
         }
+        /// <summary>
+        /// Reveals the current value of a revealable secret and records an audit entry. Reveal stays available onarchived servers because it is read-only.
+        /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER

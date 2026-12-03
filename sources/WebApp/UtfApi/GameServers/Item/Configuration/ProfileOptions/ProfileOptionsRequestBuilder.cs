@@ -8,6 +8,7 @@ using System.IO;
 using System.Threading.Tasks;
 using System.Threading;
 using System;
+using X39.UnitedTacticalForces.WebApp.UtfApi.Models;
 namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Configuration.ProfileOptions
 {
     /// <summary>
@@ -32,21 +33,33 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Configuration.
         public ProfileOptionsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/game-servers/{gameServerId}/configuration/profile-options", rawUrl)
         {
         }
-        /// <returns>A <see cref="Stream"/></returns>
+        /// <summary>
+        /// Lists the non-archived configuration profiles that match the game of the server, each with the identifier of itslatest revision.
+        /// </summary>
+        /// <returns>A List&lt;global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ConfigurationProfileSummaryDto&gt;</returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ProblemDetails">When receiving a 404 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<Stream?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<List<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ConfigurationProfileSummaryDto>?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<Stream> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<List<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ConfigurationProfileSummaryDto>> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
-            return await RequestAdapter.SendPrimitiveAsync<Stream>(requestInfo, default, cancellationToken).ConfigureAwait(false);
+            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
+            {
+                { "404", global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ProblemDetails.CreateFromDiscriminatorValue },
+            };
+            var collectionResult = await RequestAdapter.SendCollectionAsync<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ConfigurationProfileSummaryDto>(requestInfo, global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ConfigurationProfileSummaryDto.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return collectionResult?.AsList();
         }
+        /// <summary>
+        /// Lists the non-archived configuration profiles that match the game of the server, each with the identifier of itslatest revision.
+        /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -60,6 +73,7 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Configuration.
 #endif
             var requestInfo = new RequestInformation(Method.GET, UrlTemplate, PathParameters);
             requestInfo.Configure(requestConfiguration);
+            requestInfo.Headers.TryAdd("Accept", "text/plain;q=0.9");
             return requestInfo;
         }
         /// <summary>

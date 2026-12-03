@@ -340,5 +340,33 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
         #pragma warning disable CS1591
         CostOwnerUnfrozen,
         #pragma warning restore CS1591
+        [EnumMember(Value = "AutomaticStopWarned")]
+        #pragma warning disable CS1591
+        AutomaticStopWarned,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "AutomaticStopRequested")]
+        #pragma warning disable CS1591
+        AutomaticStopRequested,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "AutomaticStopCancelled")]
+        #pragma warning disable CS1591
+        AutomaticStopCancelled,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "ScheduledStartRequested")]
+        #pragma warning disable CS1591
+        ScheduledStartRequested,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "ScheduledRunSkipped")]
+        #pragma warning disable CS1591
+        ScheduledRunSkipped,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "AutomationSettingsChanged")]
+        #pragma warning disable CS1591
+        AutomationSettingsChanged,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "ScheduledStartsConfirmed")]
+        #pragma warning disable CS1591
+        ScheduledStartsConfirmed,
+        #pragma warning restore CS1591
     }
 }

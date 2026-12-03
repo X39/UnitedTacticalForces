@@ -12,6 +12,7 @@ using System.Threading.Tasks;
 using System;
 using X39.UnitedTacticalForces.WebApp.UtfApi.CommandCenter;
 using X39.UnitedTacticalForces.WebApp.UtfApi.ConfigurationProfiles;
+using X39.UnitedTacticalForces.WebApp.UtfApi.CostAlerts;
 using X39.UnitedTacticalForces.WebApp.UtfApi.CostOwners;
 using X39.UnitedTacticalForces.WebApp.UtfApi.Events;
 using X39.UnitedTacticalForces.WebApp.UtfApi.FieldReports;
@@ -45,6 +46,11 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi
         public global::X39.UnitedTacticalForces.WebApp.UtfApi.ConfigurationProfiles.ConfigurationProfilesRequestBuilder ConfigurationProfiles
         {
             get => new global::X39.UnitedTacticalForces.WebApp.UtfApi.ConfigurationProfiles.ConfigurationProfilesRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The costAlerts property</summary>
+        public global::X39.UnitedTacticalForces.WebApp.UtfApi.CostAlerts.CostAlertsRequestBuilder CostAlerts
+        {
+            get => new global::X39.UnitedTacticalForces.WebApp.UtfApi.CostAlerts.CostAlertsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The costOwners property</summary>
         public global::X39.UnitedTacticalForces.WebApp.UtfApi.CostOwners.CostOwnersRequestBuilder CostOwners

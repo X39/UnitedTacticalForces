@@ -7,14 +7,15 @@ using System.IO;
 using System;
 namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
 {
+    /// <summary>
+    /// A plaintext game server secret value returned to an authorized caller, either by an explicit reveal or once after arotation generated it.
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
     public partial class GameServerSecretValueDto : IAdditionalDataHolder, IParsable
-    #pragma warning restore CS1591
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The key property</summary>
+        /// <summary>The secret key as declared by the game definition.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Key { get; set; }
@@ -22,7 +23,7 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
 #else
         public string Key { get; set; }
 #endif
-        /// <summary>The value property</summary>
+        /// <summary>The plaintext secret value. It is never logged or audited.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Value { get; set; }
@@ -30,7 +31,7 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
 #else
         public string Value { get; set; }
 #endif
-        /// <summary>The version property</summary>
+        /// <summary>The version number of the returned value.</summary>
         public int? Version { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretValueDto"/> and sets the default values.

@@ -63,6 +63,14 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
         public Guid? PrimaryKey { get; set; }
         /// <summary>The progressPercent property</summary>
         public int? ProgressPercent { get; set; }
+        /// <summary>Nickname of the user who requested the job, the hidden-member placeholder for a deleted user, or null when the platform requested it.The requester&apos;s display name, the placeholder `Hidden member`, or `null` for a platform action.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? RequestedByName { get; set; }
+#nullable restore
+#else
+        public string RequestedByName { get; set; }
+#endif
         /// <summary>The stage property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -81,6 +89,10 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
         public DateTimeOffset? TimeStampStarted { get; set; }
         /// <summary>The timeStampUpdated property</summary>
         public DateTimeOffset? TimeStampUpdated { get; set; }
+        /// <summary>The trigger property</summary>
+        public global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ELifecycleJobTrigger? Trigger { get; set; }
+        /// <summary>The automation limit that applied when the job was queued automatically.Minutes for ELifecycleJobTrigger.Idle, hours for ELifecycleJobTrigger.MaxRuntime, otherwise `null`.</summary>
+        public int? TriggerLimit { get; set; }
         /// <summary>
         /// Instantiates a new <see cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.LifecycleJobDto"/> and sets the default values.
         /// </summary>
@@ -118,12 +130,15 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
                 { "kind", n => { Kind = n.GetEnumValue<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ELifecycleJobKind>(); } },
                 { "primaryKey", n => { PrimaryKey = n.GetGuidValue(); } },
                 { "progressPercent", n => { ProgressPercent = n.GetIntValue(); } },
+                { "requestedByName", n => { RequestedByName = n.GetStringValue(); } },
                 { "stage", n => { Stage = n.GetStringValue(); } },
                 { "status", n => { Status = n.GetEnumValue<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ELifecycleJobStatus>(); } },
                 { "timeStampCompleted", n => { TimeStampCompleted = n.GetDateTimeOffsetValue(); } },
                 { "timeStampCreated", n => { TimeStampCreated = n.GetDateTimeOffsetValue(); } },
                 { "timeStampStarted", n => { TimeStampStarted = n.GetDateTimeOffsetValue(); } },
                 { "timeStampUpdated", n => { TimeStampUpdated = n.GetDateTimeOffsetValue(); } },
+                { "trigger", n => { Trigger = n.GetEnumValue<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ELifecycleJobTrigger>(); } },
+                { "triggerLimit", n => { TriggerLimit = n.GetIntValue(); } },
             };
         }
         /// <summary>
@@ -145,12 +160,15 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.Models
             writer.WriteEnumValue<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ELifecycleJobKind>("kind", Kind);
             writer.WriteGuidValue("primaryKey", PrimaryKey);
             writer.WriteIntValue("progressPercent", ProgressPercent);
+            writer.WriteStringValue("requestedByName", RequestedByName);
             writer.WriteStringValue("stage", Stage);
             writer.WriteEnumValue<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ELifecycleJobStatus>("status", Status);
             writer.WriteDateTimeOffsetValue("timeStampCompleted", TimeStampCompleted);
             writer.WriteDateTimeOffsetValue("timeStampCreated", TimeStampCreated);
             writer.WriteDateTimeOffsetValue("timeStampStarted", TimeStampStarted);
             writer.WriteDateTimeOffsetValue("timeStampUpdated", TimeStampUpdated);
+            writer.WriteEnumValue<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ELifecycleJobTrigger>("trigger", Trigger);
+            writer.WriteIntValue("triggerLimit", TriggerLimit);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

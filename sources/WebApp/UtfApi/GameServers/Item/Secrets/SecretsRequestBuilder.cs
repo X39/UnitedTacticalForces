@@ -19,7 +19,7 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Secrets
     public partial class SecretsRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the X39.UnitedTacticalForces.WebApp.UtfApi.gameServers.item.secrets.item collection</summary>
-        /// <param name="position">Unique identifier of the item</param>
+        /// <param name="position">The key of the generated secret.</param>
         /// <returns>A <see cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Secrets.Item.WithKeyItemRequestBuilder"/></returns>
         public global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Secrets.Item.WithKeyItemRequestBuilder this[string position]
         {
@@ -46,9 +46,14 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Secrets
         public SecretsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/game-servers/{gameServerId}/secrets", rawUrl)
         {
         }
+        /// <summary>
+        /// Lists the secret slots of a game and whether each has a current value.
+        /// </summary>
         /// <returns>A List&lt;global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretStatusDto&gt;</returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ProblemDetails">When receiving a 403 status code</exception>
+        /// <exception cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ProblemDetails">When receiving a 404 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public async Task<List<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretStatusDto>?> GetAsync(Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
@@ -59,26 +64,47 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Secrets
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
-            var collectionResult = await RequestAdapter.SendCollectionAsync<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretStatusDto>(requestInfo, global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretStatusDto.CreateFromDiscriminatorValue, default, cancellationToken).ConfigureAwait(false);
+            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
+            {
+                { "403", global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "404", global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ProblemDetails.CreateFromDiscriminatorValue },
+            };
+            var collectionResult = await RequestAdapter.SendCollectionAsync<global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretStatusDto>(requestInfo, global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretStatusDto.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
             return collectionResult?.AsList();
         }
-        /// <returns>A <see cref="Stream"/></returns>
+        /// <summary>
+        /// Supplies a new value for a user-provided or externally issued secret.
+        /// </summary>
         /// <param name="body">The request body</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ValidationProblemDetails">When receiving a 400 status code</exception>
+        /// <exception cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ProblemDetails">When receiving a 403 status code</exception>
+        /// <exception cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ProblemDetails">When receiving a 404 status code</exception>
+        /// <exception cref="global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ProblemDetails">When receiving a 409 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<Stream?> PutAsync(global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretValuePayload body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task PutAsync(global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretValuePayload body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<Stream> PutAsync(global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretValuePayload body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task PutAsync(global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.GameServerSecretValuePayload body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
             var requestInfo = ToPutRequestInformation(body, requestConfiguration);
-            return await RequestAdapter.SendPrimitiveAsync<Stream>(requestInfo, default, cancellationToken).ConfigureAwait(false);
+            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
+            {
+                { "400", global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ValidationProblemDetails.CreateFromDiscriminatorValue },
+                { "403", global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "404", global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "409", global::X39.UnitedTacticalForces.WebApp.UtfApi.Models.ProblemDetails.CreateFromDiscriminatorValue },
+            };
+            await RequestAdapter.SendNoContentAsync(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
         }
+        /// <summary>
+        /// Lists the secret slots of a game and whether each has a current value.
+        /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
@@ -95,6 +121,9 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Secrets
             requestInfo.Headers.TryAdd("Accept", "text/plain;q=0.9");
             return requestInfo;
         }
+        /// <summary>
+        /// Supplies a new value for a user-provided or externally issued secret.
+        /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -110,6 +139,7 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Secrets
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
             var requestInfo = new RequestInformation(Method.PUT, UrlTemplate, PathParameters);
             requestInfo.Configure(requestConfiguration);
+            requestInfo.Headers.TryAdd("Accept", "application/json, text/plain;q=0.9");
             requestInfo.SetContentFromParsable(RequestAdapter, "application/json", body);
             return requestInfo;
         }

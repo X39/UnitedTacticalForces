@@ -9,12 +9,15 @@ using System.Threading.Tasks;
 using System.Threading;
 using System;
 using X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Access;
+using X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.AccruedCost;
 using X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Actions;
+using X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Automation;
 using X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Configuration;
 using X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.ContentSelection;
 using X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.CostOwner;
 using X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Files;
 using X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Jobs;
+using X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Metrics;
 using X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.ModPack;
 using X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.ModPackOptions;
 using X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Operations;
@@ -37,10 +40,20 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item
         {
             get => new global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Access.AccessRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The accruedCost property</summary>
+        public global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.AccruedCost.AccruedCostRequestBuilder AccruedCost
+        {
+            get => new global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.AccruedCost.AccruedCostRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The actions property</summary>
         public global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Actions.ActionsRequestBuilder Actions
         {
             get => new global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Actions.ActionsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The automation property</summary>
+        public global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Automation.AutomationRequestBuilder Automation
+        {
+            get => new global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Automation.AutomationRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The configuration property</summary>
         public global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Configuration.ConfigurationRequestBuilder Configuration
@@ -66,6 +79,11 @@ namespace X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item
         public global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Jobs.JobsRequestBuilder Jobs
         {
             get => new global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Jobs.JobsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The metrics property</summary>
+        public global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Metrics.MetricsRequestBuilder Metrics
+        {
+            get => new global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.Metrics.MetricsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The modPack property</summary>
         public global::X39.UnitedTacticalForces.WebApp.UtfApi.GameServers.Item.ModPack.ModPackRequestBuilder ModPack

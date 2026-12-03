@@ -9,24 +9,26 @@
         <AssemblyName>X39.UnitedTacticalForces.Api</AssemblyName>
     </PropertyGroup>
     <ItemGroup>
+        <!-- Steam OpenID 10.x still resolves an older AngleSharp release. -->
+        <PackageReference Include="AngleSharp" Version="1.11.0" />
         <PackageReference Include="MailKit" Version="5.0.0" />
-        <PackageReference Include="NodaTime" Version="3.3.2" />
+        <PackageReference Include="NodaTime" Version="3.3.7" />
         <PackageReference Include="NodaTime.Serialization.SystemTextJson" Version="1.4.0" />
-        <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL.NodaTime" Version="10.0.2" />
-        <PackageReference Include="Scalar.AspNetCore" Version="2.16.5" />
-        <PackageReference Include="AspNet.Security.OAuth.Discord" Version="10.0.0" />
+        <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL.NodaTime" Version="10.0.4" />
+        <PackageReference Include="Scalar.AspNetCore" Version="3.4.2" />
+        <PackageReference Include="AspNet.Security.OAuth.Discord" Version="10.1.0" />
         <PackageReference Include="AspNet.Security.OpenId.Steam" Version="10.0.0" />
-        <PackageReference Include="Discord.Net" Version="3.20.1" />
-        <PackageReference Include="HtmlAgilityPack" Version="1.12.4" />
-        <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="14.15.0" />
-        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.9" />
-        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.9" />
-        <PackageReference Include="Microsoft.OpenApi" Version="2.7.5" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.9">
+        <PackageReference Include="Discord.Net" Version="3.20.2" />
+        <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
+        <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.1.1" />
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
+        <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+        <PackageReference Include="Microsoft.OpenApi" Version="2.13.1" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.15">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.2" />
+        <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
         <PackageReference Include="SteamWebAPI2" Version="5.0.0"/>
         <PackageReference Include="X39.Util" Version="1.0.0.56" />
         <PackageReference Include="X39.Util.DependencyInjection" Version="3.0.0.10" />
