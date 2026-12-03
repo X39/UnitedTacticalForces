@@ -107,6 +107,12 @@
     "outlineRemoval": 0,
     "reason": "Feature page stylesheet; converges with its page family in Phase 69 and may only shrink."
   },
+  "pages/heatmapReference.css": {
+    "hex": 0,
+    "offGridPx": 0,
+    "outlineRemoval": 0,
+    "reason": "The standalone dashboard reference uses shared palette and typography tokens."
+  },
   "pages/publicEvents.css": {
     "hex": 5,
     "offGridPx": 15,

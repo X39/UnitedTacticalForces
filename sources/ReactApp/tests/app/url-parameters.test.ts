@@ -548,11 +548,21 @@ describe("URL parameter certification", () => {
         expect([...literalsOf(file)], `${anchor} is not a literal in ${file}`).toContain(anchor);
     });
 
+    it("links each privacy notice to its rendered analytics section", () => {
+      const current = literalsOf("src/components/PortalPrivacyNotice.tsx");
+      const legacy = literalsOf("src/legacy/LegacyPrivacy.tsx");
+      expect(urlParameters.gdpr!.hash).toEqual(["analytics", "legacy-analytics"]);
+      expect(current).toContain("analytics");
+      expect(literalsOf("src/components/AnalyticsPreferences.tsx")).toContain("/gdpr#analytics");
+      expect(legacy).toContain("legacy-analytics");
+      expect(legacy).toContain("/gdpr#legacy-analytics");
+    });
+
     it("declares no hash anchor for routes that never write one", () => {
       const withHash = Object.entries(urlParameters)
         .filter(([, contract]) => contract.hash.length > 0)
         .map(([routeId]) => routeId);
-      expect(withHash).toEqual(["server"]);
+      expect(withHash.sort()).toEqual(["gdpr", "server"]);
     });
   });
 

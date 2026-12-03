@@ -1,10 +1,12 @@
+@import "../styles/tokens.css";
+
 /* Each percentage is also used to place the normalized points in the dashboard. */
 body {
   margin: 0;
-  color: #e7edf3;
-  background: #0b1017;
+  color: var(--utf-reference-text);
+  background: var(--utf-reference-canvas);
   font:
-    14px/1.35 system-ui,
+    var(--utf-text-body)/1.35 system-ui,
     sans-serif;
 }
 .heatmap-reference {
@@ -19,13 +21,13 @@ body {
   box-sizing: border-box;
   padding: clamp(0.4rem, 2vmin, 1.25rem);
   overflow: hidden;
-  border: 1px solid #536376;
-  background: #172330;
+  border: 1px solid var(--utf-reference-border);
+  background: var(--utf-reference-panel);
 }
 .reference-header,
 .reference-footer,
 .reference-navigation {
-  background: #0d1620;
+  background: var(--utf-reference-navigation);
 }
 .reference-main,
 .reference-surface {
@@ -40,8 +42,8 @@ body {
   position: absolute;
   inset: auto 0.4rem 0.3rem auto;
   max-width: 95%;
-  background: #172330;
-  color: #d9bd73;
+  background: var(--utf-reference-panel);
+  color: var(--utf-reference-label);
   padding: 0.2rem 0.4rem;
   font-size: 0.74rem;
   overflow-wrap: anywhere;
@@ -55,8 +57,8 @@ body {
   min-height: 0;
 }
 .reference-outline > div {
-  border: 1px solid #475767;
-  background: #1b2939;
+  border: 1px solid var(--utf-reference-outline-border);
+  background: var(--utf-reference-outline);
   padding: 1.5vmin;
   display: grid;
   align-content: center;
@@ -66,7 +68,7 @@ body {
   display: block;
   max-width: 80%;
   height: 0.55vmin;
-  background: #536677;
+  background: var(--utf-reference-line);
 }
 .reference-outline i:nth-child(2) {
   max-width: 61%;

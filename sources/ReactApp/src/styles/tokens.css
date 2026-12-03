@@ -103,6 +103,17 @@
   --utf-leading-label: 1.35;
   --utf-leading-heading: 1.2;
 
+  /* The standalone heatmap document loads these without the authenticated portal stylesheet. */
+  --utf-reference-text: #e7edf3;
+  --utf-reference-canvas: #0b1017;
+  --utf-reference-border: #536376;
+  --utf-reference-panel: #172330;
+  --utf-reference-navigation: #0d1620;
+  --utf-reference-label: #d9bd73;
+  --utf-reference-outline-border: #475767;
+  --utf-reference-outline: #1b2939;
+  --utf-reference-line: #536677;
+
   /* Text colour */
   --utf-text: var(--ink);
   --utf-text-muted: var(--muted);

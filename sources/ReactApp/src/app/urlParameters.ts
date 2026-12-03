@@ -85,6 +85,10 @@ export const activityEntryAnchorPattern = /^activity-(job|log|audit)-.+$/;
  * are not changed by it. The tests in `tests/app` keep the code and this list equal in both directions.
  */
 export const urlParameters: Readonly<Record<string, RouteUrlContract>> = {
+  gdpr: {
+    query: {},
+    hash: ["analytics", "legacy-analytics"],
+  },
   server: {
     query: {
       tab: workspaceTabIds,
