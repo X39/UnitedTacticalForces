@@ -1,0 +1,88 @@
+.utf-legacy-preferences {
+  color: #edf2f5;
+  font:
+    400 0.95rem/1.5 Roboto,
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+}
+.utf-legacy-panel,
+.utf-legacy-launch {
+  position: fixed;
+  inset-inline-start: max(0.75rem, env(safe-area-inset-left));
+  inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
+  z-index: 9999;
+  box-sizing: border-box;
+  border: 1px solid #72818b;
+  border-radius: 0.65rem;
+  background: #10191f;
+  color: #edf2f5;
+}
+.utf-legacy-launch {
+  padding: 0.55rem 0.8rem;
+  cursor: pointer;
+}
+.utf-legacy-panel {
+  width: min(36rem, calc(100vw - 1.5rem));
+  padding: clamp(1rem, 3vw, 1.35rem);
+  max-height: 72vh;
+  max-height: 72dvh;
+  overflow-y: auto;
+  box-shadow: 0 0.75rem 3rem #0005;
+}
+.utf-legacy-panel h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.3rem;
+}
+.utf-legacy-panel p {
+  margin: 0.55rem 0;
+}
+.utf-legacy-panel a,
+.utf-legacy-panel .disclosure__summary {
+  color: #f0da98;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.utf-legacy-panel .disclosure__content p {
+  font-size: 0.9rem;
+}
+.utf-legacy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.utf-legacy-actions button {
+  flex: 1 1 8rem;
+  min-height: 44px;
+  padding: 0.4rem;
+  border: 1px solid #84929b;
+  border-radius: 0.4rem;
+  background: #18262f;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.utf-legacy-actions button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px #e6d090;
+}
+.utf-legacy-preferences :focus-visible {
+  outline: 2px solid #f0da98;
+  outline-offset: 2px;
+}
+@media print {
+  .utf-legacy-preferences {
+    display: none;
+  }
+}
+
+.utf-legacy-panel .disclosure__summary {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+}
+.utf-legacy-panel .disclosure__chevron {
+  width: 1rem;
+  height: 1rem;
+  vertical-align: middle;
+}

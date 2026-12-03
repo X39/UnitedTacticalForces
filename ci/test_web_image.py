@@ -1,6 +1,7 @@
 """Verify Blazor configuration packaging without a build, runtime, or network."""
 import importlib.util
 import json
+import re
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -56,6 +57,29 @@ class WebImageConfigurationTests(unittest.TestCase):
         """A stale publish cannot override the runtime-mounted API URL."""
         with self.assertRaisesRegex(ValueError, 'preserve runtime base configuration'):
             self.package('{"Api":{"BaseUrl":"/api/"}}')
+
+    def test_legacy_html_resolves_private_controls_and_fonts_before_blazor_boot(self):
+        """Check the host-specific HTML rewrite against the actual legacy entry and both image recipes."""
+        ingress = (REPOSITORY / 'deploy/nginx.conf').read_text()
+        source = (REPOSITORY / 'sources/WebApp/wwwroot/index.html').read_text()
+        index = ingress.split('location = /__legacy-entry.html {', 1)[1].split('}', 1)[0]
+        self.assertIn('if ($host = old.unitedtacticalforces.de)', ingress)
+        self.assertIn('rewrite ^ /__legacy-entry.html last;', ingress)
+        self.assertIn('internal;', index)
+        self.assertIn('gzip_static off;', index)
+        for old, new in re.findall(r"""sub_filter '([^']+)' '([^']+)';""", index):
+            source = source.replace(old, new)
+        self.assertNotRegex(source, r'(?:href|src)="https?://')
+        self.assertIn('/fonts/portal.css', source)
+        self.assertEqual(source.count('src="/legacy-privacy.js"'), 1)
+        self.assertIn('href="/legacy-privacy.css"', source)
+        self.assertLess(source.index('src="/legacy-privacy.js"'), source.index('_framework/blazor.webassembly.js'))
+        self.assertIn("try_files $uri @utf_portal_asset;", ingress)
+        docker = (REPOSITORY / 'Dockerfile').read_text()
+        self.assertIn('COPY sources/WebApp/Pages/ ./sources/WebApp/Pages/', docker)
+        self.assertIn('/src/sources/ReactApp/dist-root/ /usr/share/nginx/html/canary/', docker)
+        native = (REPOSITORY / 'ci/assemble.py').read_text()
+        self.assertIn("'sources/ReactApp/dist-root', 'usr/share/nginx/html/canary'", native)
 
     def test_docker_preserves_production_json_and_removes_sidecars(self):
         """Docker packaging follows the same configuration contract as OCI assembly."""

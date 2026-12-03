@@ -1,3 +1,4 @@
+import { legacyRouteTemplates } from "./scripts/legacyRouteTemplates";
 import { fileURLToPath, URL } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
@@ -17,6 +18,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: env.UTF_REACT_BASE_PATH ?? "/next/",
+    define: { __UTF_LEGACY_ROUTES__: JSON.stringify(legacyRouteTemplates()) },
     plugins: [react()],
     resolve: {
       alias: {
@@ -106,7 +108,12 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       rolldownOptions: {
+        output: {
+          entryFileNames: (chunk) =>
+            chunk.name === "legacy" ? "legacy-privacy.js" : "assets/[name]-[hash].js",
+        },
         input: {
+          legacy: fileURLToPath(new URL("./src/legacy/entry.tsx", import.meta.url)),
           portal: fileURLToPath(new URL("./index.html", import.meta.url)),
           heatmap: fileURLToPath(new URL("./heatmap-reference.html", import.meta.url)),
         },

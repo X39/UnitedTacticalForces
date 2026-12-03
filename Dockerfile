@@ -34,6 +34,7 @@ WORKDIR /src
 COPY sources/ReactApp/ ./sources/ReactApp/
 COPY sources/WebApp/Properties/Language.resx sources/WebApp/Properties/Language.de.resx ./sources/WebApp/Properties/
 COPY sources/Common/Ui/routes.json ./sources/Common/Ui/routes.json
+COPY sources/WebApp/Pages/ ./sources/WebApp/Pages/
 WORKDIR /src/sources/ReactApp
 RUN npm run build
 RUN UTF_REACT_BASE_PATH=/ npm run build:assets

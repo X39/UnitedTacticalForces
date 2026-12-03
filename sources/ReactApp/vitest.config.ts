@@ -1,8 +1,10 @@
+import { legacyRouteTemplates } from "./scripts/legacyRouteTemplates";
 import { fileURLToPath, URL } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  define: { __UTF_LEGACY_ROUTES__: JSON.stringify(legacyRouteTemplates()) },
   plugins: [react()],
   resolve: {
     alias: {

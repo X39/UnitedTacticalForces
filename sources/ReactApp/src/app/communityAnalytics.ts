@@ -2,6 +2,7 @@ import "./site-analytics.js";
 import { screenFor } from "@/app/heatmapScreens";
 import { heatmapGeometry } from "@/app/heatmapGeometry";
 
+export const utfWebsiteId = "a429d64a-4d28-43c1-a3e4-8f69ecdeba8f";
 export const productionHost = "unitedtacticalforces.de";
 export const preferenceKey = "utf.analytics.v2";
 export const previousPreferenceKey = "utf.analytics.v1";
@@ -128,7 +129,7 @@ export function startSiteAnalytics(pathname: string) {
   const screen = screenFor(pathname);
   if (!screen) return null;
   return window.createSiteAnalytics({
-    website: "a429d64a-4d28-43c1-a3e4-8f69ecdeba8f",
+    website: utfWebsiteId,
     hosts: [productionHost],
     // The router may still be loading the next screen. Never attribute a click
     // on a different document to this visit, even if it shares a route template.
